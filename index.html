@@ -1841,7 +1841,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.lang){state.lang=b.dataset.lang;buildUI();}
  else if(b.dataset.view){go(b.dataset.view);}
  else if(b.dataset.sec){document.getElementById(b.dataset.sec).scrollIntoView({behavior:'smooth'});}
- else if(b.dataset.opt){state.opt[b.dataset.opt]=b.dataset.v;buildUI();}
+ else if(b.dataset.opt){state.opt[b.dataset.opt]=b.dataset.v;
+  if(state.garment==='shaped'&&b.dataset.opt==='shp'){const d=state.def.shaped,c=b.dataset.v==='coat';if(+d.len===(c?80:105))d.len=c?105:80;} // il cappotto parte lungo, la giacca corta
+  buildUI();}
  else if(b.dataset.go){state.garment=b.dataset.go;state.tmp={};Object.assign(state.opt,PRESET[b.dataset.n]);go('model');}
  else if(b.id==='saveM'){Object.assign(state.m,state.tmp);state.tmp={};stamp();buildUI();$('saveMsg').textContent=L(T3('Misure salvate','Maße gespeichert','Measurements saved'));}
  else if(b.id==='profSave'){readProfile();stamp();buildUI();$('profMsg').textContent=L(T3('Misure salvate','Maße gespeichert','Measurements saved'))+' · '+state.savedAt;}
