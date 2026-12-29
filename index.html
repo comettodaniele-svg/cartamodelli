@@ -1316,6 +1316,7 @@ const TEE={close:{dy:1,neck:-1,hb:1,ch:2.5,fn:-2,wr:3,curve:true,tee:true},easy:
 const SWEAT={close:{dy:3,neck:0,hb:2.5,ch:4.5,fn:-1.5,wr:6},easy:{dy:5,neck:0,hb:3.5,ch:6,fn:-1.5,wr:7}};
 const FIT=['fit',T3('Vestibilità','Passform','Fit'),[['close',T3('Base / aderente','Normal / körpernah','Basic / close')],['easy',T3('Comoda','Bequem','Easy')]]];
 const SLV=['slv',T3('Manica','Ärmel','Sleeve'),[['short',T3('Corta','Kurz','Short')],['long',T3('Lunga','Lang','Long')]]];
+const SLVL=['slvL',SLV[1],[SLV[2][1],SLV[2][0]]]; // felpa, camicia, giacca: lunga di partenza
 const HEAD=['head',T3('Testa manica','Armkugel','Sleeve head'),[['flat',T3('Piatta','Flach','Flat')],['raised',T3('Alta','Hoch','Raised')]]];
 const BASE=['base',T3('Blocco di partenza','Ausgangsschnitt','Base block'),[['shirt',T3('Camicia','Hemd','Shirt')],['close',T3('Giacca','Jacke','Jacket')],['easy',T3('Giacca comoda','Weite Jacke','Easy jacket')]]];
 const TOP=['chest','hb','bnw','scye','neck','sleeve','wrist','len','hem'];
@@ -1325,10 +1326,10 @@ const SL2=['sl',T3('Manica','Ärmel','Sleeve'),[['one',T3('Un pezzo','Einnaht','
 const G={
  tee:{name:T3('T-shirt (jersey)','T-Shirt (Jersey)','T-shirt (jersey)'),fields:[...TOP,'shortLen'],def:{len:72,hem:2.5},opts:[FIT,SLV],page:46,
   draft:(m,o)=>jersey(m,{short:o.slv==='short'},TEE[o.fit])},
- sweat:{name:T3('Felpa / tuta (jersey)','Sweatshirt / Trainingsjacke (Jersey)','Sweatshirt / track top (jersey)'),fields:[...TOP,'shortLen'],def:{len:70,hem:2.5},opts:[FIT,SLV],page:48,
-  draft:(m,o)=>jersey(m,{short:o.slv==='short'},SWEAT[o.fit])},
- shirt:{name:T3('Camicia “flat” (tessuto)','Lässiges Hemd (Webstoff)','Flat shirt (woven)'),fields:[...TOP,'shortLen'],def:{len:78,hem:2.5},opts:[SLV],page:41,
-  draft:(m,o)=>flatGarment(m,{short:o.slv==='short'},FLAT.shirt)},
+ sweat:{name:T3('Felpa / tuta (jersey)','Sweatshirt / Trainingsjacke (Jersey)','Sweatshirt / track top (jersey)'),fields:[...TOP,'shortLen'],def:{len:70,hem:2.5},opts:[FIT,SLVL],page:48,
+  draft:(m,o)=>jersey(m,{short:o.slvL==='short'},SWEAT[o.fit])},
+ shirt:{name:T3('Camicia “flat” (tessuto)','Lässiges Hemd (Webstoff)','Flat shirt (woven)'),fields:[...TOP,'shortLen'],def:{len:78,hem:2.5},opts:[SLVL],page:41,
+  draft:(m,o)=>flatGarment(m,{short:o.slvL==='short'},FLAT.shirt)},
  jacket:{name:T3('Giacca / giubbotto “flat” (tessuto)','Lässige Jacke (Webstoff)','Flat jacket / overgarment (woven)'),fields:TOP,def:{len:74,hem:4},opts:[FIT,HEAD],page:43,
   draft:(m,o)=>flatGarment(m,{raised:o.head==='raised'},FLAT.over[o.fit])},
  kimono:{name:T3('Kimono / manica a chimono','Kimonoschnitt','Kimono block'),fields:TOP,def:{len:76,hem:3},opts:[BASE],page:51,
@@ -1588,8 +1589,8 @@ function fig(spec){
 
  if(o.t==='top'||o.t==='suit'){
   const suit=o.t==='suit';
-  if(suit){o.len='80';o.n='lapel';o.fit='1';o.pk='welt';}
-  const len=+(o.len||84),k=(+(o.w||20)-20)*2,sl=o.sl||'long',n=o.n||'crew',fit=!!o.fit;
+  if(suit){o.len='84';o.n='lapel';o.fit='1';o.pk='welt';}
+  const len=+(o.len||(o.hem&&o.cuff?80:84)),k=(+(o.w||20)-20)*2,sl=o.sl||'long',n=o.n||'crew',fit=!!o.fit;
   const H=Math.round(196+(len-80)*2.6),SX=48-k,SY=52,AX=60-k,AY=sl==='wide'?118:100+k,WX=(fit?65:61)-k,HX=(fit?63:61)-k-(o.flare?7:0);
   const f=o.f||(n==='crew'?'':'buttons'),VY=Math.min(n==='shawl'?140:134,H-36),vest=sl==='none';
   const cut=n==='lapel'&&f==='buttons'&&!o.belt&&len<90&&!o.pk?.startsWith('patch'); // davanti arrotondato
@@ -1597,18 +1598,18 @@ function fig(spec){
   // ---- pantaloni sotto (pigiama, tuta) ----
   const trousers=(top,bot)=>S(`M${WX+4} ${top} H${m(WX+4)} L${m(WX)} ${top+14} L${m(70)} ${bot} H106 L100 ${top+26} L94 ${bot} H70 L${WX} ${top+14} Z`)+l(`M100 ${top} V${top+26}`)+st(`M${WX+6} ${top+16} L74 ${bot-4} M${m(WX+6)} ${top+16} L${m(74)} ${bot-4} M71 ${bot-5} H93 M129 ${bot-5} H107`);
   // ---- maniche ----
-  const d=o.drop?6:0,sx=SX-d,sy=SY+d;
+  const d=o.drop?6:0,sx=SX-d,sy=SY+d,SL=1.15;
   g+=both(q=>{
    if(sl==='none')return '';
    if(sl==='short')return S(`M${q(sx)} ${sy} C${q(sx-10)} ${sy+8} ${q(sx-16)} ${sy+24} ${q(sx-20)} ${sy+40} L${q(sx-3)} ${sy+48} C${q(sx+1)} ${sy+44} ${q(AX-2)} ${AY} ${q(AX+2)} ${AY} Z`)+st(`M${q(sx-18)} ${sy+36} L${q(sx-2)} ${sy+43} M${q(sx+1)} ${sy+6} C${q(sx-6)} ${sy+16} ${q(sx-9)} ${sy+28} ${q(sx-11)} ${sy+38}`);
-   if(sl==='wide')return S(`M${q(SX)} ${SY} L${q(SX-23)} ${SY+62} L${q(SX-9)} ${SY+80} L${q(AX+2)} ${AY} Z`)+st(`M${q(SX-19)} ${SY+59} L${q(SX-6)} ${SY+75} M${q(SX)} ${SY+6} L${q(SX-17)} ${SY+57}`);
-   let s=S(`M${q(sx)} ${sy} C${q(sx-8)} ${sy+6} ${q(sx-10)} ${sy+20} ${q(sx-12)} ${sy+40} C${q(sx-16)} ${sy+68} ${q(sx-18)} ${sy+98} ${q(sx-18)} ${sy+124} L${q(sx-2)} ${sy+128} C${q(sx+2)} ${sy+98} ${q(sx+6)} ${sy+70} ${q(AX+2)} ${AY+2} Z`);
+   if(sl==='wide')return S(`M${q(SX)} ${SY} L${q(SX-24)} 186 L${q(SX-6)} 192 L${q(AX+2)} ${AY} Z`)+st(`M${q(SX-22)} 180 L${q(SX-5)} 186 M${q(SX)} ${SY+6} L${q(SX-19)} 178`);
+   let s=S(`M${q(sx)} ${sy} C${q(sx-8)} ${sy+6} ${q(sx-10)} ${sy+20} ${q(sx-12)} ${sy+40} C${q(sx-16)} ${sy+68} ${q(sx-18)} ${sy+98} ${q(sx-18)} ${sy+124} L${q(sx-2)} ${sy+128} C${q(sx+2)} ${sy+98} ${q(sx+6)} ${sy+70} ${q(AX+2)} ${(sy+(AY+2-sy)/SL).toFixed(1)} Z`);
    s+=st(`M${q(sx+2)} ${sy+6} C${q(sx-6)} ${sy+22} ${q(sx-8)} ${sy+68} ${q(sx-13)} ${sy+122}`);
    if(o.cuff)s+=(o.hi==='cuff'?hi:l)(`M${q(sx-18)} ${sy+110} L${q(sx-1)} ${sy+114}`)+(o.hi==='cuff'?hi(`M${q(sx-18)} ${sy+123} L${q(sx-2)} ${sy+127}`):'')+st(`M${q(sx-18)} ${sy+114} L${q(sx-2)} ${sy+118}`)+dot(q(sx-12),sy+119,1.8);
    else if(n==='lapel'||n==='stand')s+=dot(q(sx-13),sy+108,1.5)+dot(q(sx-13.5),sy+114,1.5)+dot(q(sx-14),sy+120,1.5);
    else s+=st(`M${q(sx-17.5)} ${sy+118} L${q(sx-2)} ${sy+122}`);
    if(o.seam)s+=hi(`M${q(sx+3)} ${sy+10} C${q(sx-3)} ${sy+38} ${q(sx-6)} ${sy+80} ${q(sx-9)} ${sy+123}`);
-   return s;});
+   return `<g transform="translate(0 ${sy}) scale(1 ${SL}) translate(0 ${-sy})">${s}</g>`;});
   // ---- corpo ----
   const arm=vest?`C${SX+16} 66 ${SX+12} 90 ${AX} ${AY+6}`:`C${SX+5} 66 ${AX-1} 82 ${AX} ${AY}`;
   const armR=vest?`C${m(SX+12)} 90 ${m(SX+16)} 66 ${m(SX)} ${SY}`:`C${m(AX-1)} 82 ${m(SX+5)} 66 ${m(SX)} ${SY}`;
@@ -1719,7 +1720,7 @@ function fig(spec){
  // linee di costruzione e centratura
  const guides=P_(`M100 ${y0-8}V${y1+8}`+[98,138,196].filter(y=>y>y0&&y<y1+4).map(y=>`M30 ${y}H170`).join(''),'none',GS,.45,' stroke-dasharray="8 3 1.5 3" opacity=".3"');
  const ty=(128-(y0+y1)/2).toFixed(1),hh=y1-y0+16,sc=hh>236?` translate(100 128) scale(${(236/hh).toFixed(3)}) translate(-100 -128)`:'';
- return `<svg class="chalk" viewBox="22 8 156 240" aria-hidden="true"><g transform="${sc.trim()} translate(0 ${ty})">${g}${guides}</g></svg>`;
+ return `<svg class="chalk" viewBox="${o.drop&&+o.w>20?'12 8 176 240':'22 8 156 240'}" aria-hidden="true"><g transform="${sc.trim()} translate(0 ${ty})">${g}${guides}</g></svg>`;
 }
 const ART={
 'Soprabito casual':'top len=92 n=shirt f=zip pk=patch c=green','Giubbotto casual':'top len=74 n=shirt f=zip pk=welt hem c=tan','Giacca di jeans':'top len=74 n=shirt pk=two yoke hem c=blue','Giacca a vento (anorak)':'top len=86 n=hood f=half pk=kang c=red',
@@ -1731,7 +1732,7 @@ const ART={
 'Manica raglan su blocco kimono':'top sl=wide raglan=hi n=crew c=tan','Manica sagomata con cucitura dietro':'top n=crew seam c=tan','Kimono più aderente':'top sl=wide n=vee f= fit c=red','Tassello sottomanica':'top sl=wide n=crew gusset c=tan','Giromanica abbassato':'top n=crew drop hi=arm c=grey','Spalla allungata':'top n=crew drop hi=sleeve c=grey','Manica con spallina':'top n=crew pad c=green','Manica con carré':'top n=crew yoke raglan c=green','Raglan classico':'top n=crew raglan=hi c=blue','Raglan comodo':'top n=crew raglan=hi w=23 c=blue','Raglan sopra manica / due pezzi':'top len=82 n=shirt raglan=hi seam c=tan','Spalle imbottite alte':'top n=lapel pad fit c=dark','Polsini':'top n=shirt cuff hi=cuff c=cream',
 'Davanti standard, doppiopetto, listini':'top n=shirt f=double hi=front c=cream','Chiusure con zip (4 varianti)':'top n=stand f=zip hi=front c=green','Patta (2 varianti)':'bot hi=fly c=grey',
 'Collo dritto e convertibile':'collar k=stand','Colli camicia (3 varianti)':'collar k=shirt','Colli a scialle / rollati':'top n=shawl hi=lapel c=grey','Revers sartoriali':'top n=lapel hi=lapel fit c=dark','Revers per capi casual':'top n=lapel hi=lapel pk=patch c=tan','Colli piatti':'collar k=flat',
-'Giacca da abito classica':'suit','Giacca da abito comoda':'top len=80 n=lapel pk=welt w=22 c=dark','Manica sartoriale a due pezzi':'top len=78 n=lapel seam c=dark','Gilet classico':'top sl=none len=70 n=vee f=buttons fit pk=welt c=grey','Pantaloni classici':'bot crease c=dark',
+'Giacca da abito classica':'suit','Giacca da abito comoda':'top len=84 n=lapel pk=welt w=22 c=dark','Manica sartoriale a due pezzi':'top len=84 n=lapel seam c=dark','Gilet classico':'top sl=none len=70 n=vee f=buttons fit pk=welt c=grey','Pantaloni classici':'bot crease c=dark',
 'Camicia classica':'top n=shirt pk=chest cuff len=88 c=cream','Camicia sagomata':'top n=shirt fit cuff len=88 c=blue','Camicia casual':'top n=shirt pk=two len=86 c=green',
 'Giacche casual (blocchi)':'top len=76 n=stand f=zip c=green','Cappotti e soprabiti (blocchi)':'top len=96 n=lapel pk=welt c=tan','Maniche a uno e due pezzi':'top n=crew seam hi=sleeve c=grey',
 'Pantaloni classici, con pinces, slim':'bot pleat crease pk=side c=tan','Cinturini (3 varianti)':'band adj c=dark','Camicie casual classiche e moda':'top n=shirt pk=chest yoke len=84 c=red','Sagomature di giacca e cappotto':'top len=94 n=lapel fit panel f=double c=grey','Giacche sagomate e semi-sagomate':'top len=78 n=shirt fit panel pk=welt c=green','Giacca comoda':'top len=78 w=23 n=stand f=zip pk=patch c=grey','Trench':'top len=96 n=lapel f=double belt c=tan','Cappotti dritti e sagomati':'top len=96 n=lapel f=buttons flare c=dark','Vestaglia elegante':'top len=96 n=shawl f=wrap belt pk=patch c=red'};
