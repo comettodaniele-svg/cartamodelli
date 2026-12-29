@@ -108,7 +108,8 @@ h2{font-size:17px;text-transform:uppercase}
 .tile:hover,.tile:focus-visible{border-color:#fff;transform:translateY(-3px)}
 .tile{transition:transform .15s}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
-.tile svg{align-self:center;max-width:140px}
+.tile svg{align-self:center;max-width:160px}
+.tile svg.chalk{border-radius:12px;overflow:hidden}
 .tile span{font-size:15px;font-weight:700;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
 .tile small{color:inherit;border:1px solid currentColor;border-radius:20px;padding:1px 8px;font-size:11px}
 input[type=number],select,textarea{border-radius:14px;background:#fff;color:var(--ink)}
@@ -1571,11 +1572,15 @@ function buildPDF(lay){
 // ================= figurini dei capi finiti =================
 function fig(spec){
  const o={};spec.split(' ').forEach((s,i)=>{if(!i){o.t=s;return;}const [k,v]=s.split('=');o[k]=v??'1';});
- const S=(d,f='var(--g,#f4f5ef)',x='')=>`<path d="${d}" fill="${f}" stroke="#212121" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
- const l=(d,dash)=>`<path d="${d}" fill="none" stroke="#212121" stroke-width="1" stroke-linecap="round"${dash?' stroke-dasharray="3 2.5"':''}/>`;
- const hi=(d)=>`<path d="${d}" fill="none" stroke="#356dff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
- const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.7" fill="#212121"/>`;
- const c='var(--g,#f4f5ef)';
+ // gesso su stoffa: tessuto blu, linee chiare; i pieni hanno il colore della stoffa per coprire ciò che sta sotto
+ const FAB='#26324a',GS='#eef0f4';
+ const S=(d,f,x='')=>`<path d="${d}" fill="${FAB}" stroke="${GS}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+ const l=(d,dash)=>`<path d="${d}" fill="none" stroke="${GS}" stroke-width=".7" stroke-linecap="round"${dash?' stroke-dasharray="2.4 2"':''}/>`;
+ const hi=(d)=>`<path d="${d}" fill="none" stroke="#e2f163" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.6" fill="none" stroke="${GS}" stroke-width=".8"/>`;
+ const st=(d)=>`<path d="${d}" fill="none" stroke="${GS}" stroke-width=".45" stroke-dasharray="1.6 1.6" opacity=".85"/>`; // impuntura
+ const xx=(...p)=>l(p.map(([x,y])=>`M${x-1.8} ${y-1.8}l3.6 3.6M${x+1.8} ${y-1.8}l-3.6 3.6`).join('')); // segni di gesso
+ const c=FAB;
  let g='';
  if(o.t==='top'){
   const len=+(o.len||84),w=+(o.w||20),sl=o.sl||'long',L_=50-w,R=50+w,fit=o.fit?4:0;
@@ -1602,7 +1607,7 @@ function fig(spec){
   const top=n==='crew'?22:n==='vee'?34:vy===20?24:vy;
   if(f==='buttons'){g+=l(`M50 ${top} L50 ${len}`);for(let y=top+7;y<len-4;y+=11)g+=dot(53,y);}
   if(f==='double'){g+=l(`M57 ${top} L57 ${len}`);for(let y=top+6;y<len-8;y+=12)g+=dot(43,y)+dot(54,y);}
-  if(f==='zip')g+=l(`M50 ${top} L50 ${len}`)+l(`M50 ${top} L50 ${len}`,true)+`<rect x="48" y="${top+2}" width="4" height="6" rx="1" fill="#212121"/>`;
+  if(f==='zip')g+=l(`M50 ${top} L50 ${len}`)+l(`M50 ${top} L50 ${len}`,true)+`<rect x="48" y="${top+2}" width="4" height="6" rx="1" fill="${GS}"/>`;
   if(f==='half'){g+=l(`M47 24 L47 44 L53 44 L53 24`);g+=dot(50,29)+dot(50,37);}
   if(f==='wrap')g+=l(`M58 ${top-6} L44 ${len}`);
   const p=o.pk;
@@ -1621,10 +1626,15 @@ function fig(spec){
   if(o.hi==='arm')g+=hi(`M${L_} 22 Q${L_+5} 34 ${L_} 48 M${R} 22 Q${R-5} 34 ${R} 48`);
   if(o.set)g+=S('M33 78 H67 L66 97 H54 L50 86 L46 97 H34 Z',c);
   if(o.legs)g+=S(`M${L_} ${len} H${R} L${R-1} 99 H53 L50 ${len+12} L47 99 H${L_+1} Z`,c);
+  // impunture, pinces e segni di gesso
+  g+=st(`M${L_+2.3} 43 L${L_+fit+2.3} 60 L${L_+2.3-(o.flare?5:0)} ${len-2.5} M${R-2.3} 43 L${R-fit-2.3} 60 L${R-2.3+(o.flare?5:0)} ${len-2.5}`);
+  if(sl==='long'){const d=o.drop?4:0;g+=st(`M${L_-d-3} 26 Q${L_-d-8} 30 ${L_-d-9} 41 L${L_-d-12.5} 69 M${R+d+3} 26 Q${R+d+8} 30 ${R+d+9} 41 L${R+d+12.5} 69`);}
+  if(fit)g+=l(`M39 46 L39.5 ${Math.min(len-14,66)} M61 46 L60.5 ${Math.min(len-14,66)}`);
+  g+=xx([L_,22],[R,22],[L_+fit,60],[R-fit,60]);
  } else if(o.t==='bot'){
-  const len=o.short?52:92,leg=o.leg||'straight',hw=leg==='slim'?5:leg==='wide'?12:8.5,waist=13,o1=o.short?30:26;
+  const len=o.short?52:92,leg=o.leg||'straight',hw=leg==='slim'?5:leg==='wide'?12:8.5,waist=13;
   const ol=o.short?28:(leg==='wide'?24:leg==='slim'?34:30);
-  g+=S(`M33 ${waist} H67 L${o1+44+4} 40 L${100-ol} ${len} L${100-ol-2*hw} ${len} L50 44 L${ol+2*hw} ${len} L${ol} ${len} L30 40 Z`,c);
+  g+=S(`M33 ${waist} H67 L70 40 L${100-ol} ${len} L${100-ol-2*hw} ${len} L50 44 L${ol+2*hw} ${len} L${ol} ${len} L30 40 Z`,c);
   g+=S(`M33 ${waist-6} H67 V${waist} H33 Z`,c)+l(`M50 ${waist} V34 Q50 40 45 40`);
   if(o.pk==='side'||o.pk==='cargo')g+=l(`M37 ${waist} Q36 24 31 28 M63 ${waist} Q64 24 69 28`);
   if(o.pk==='jeans')g+=l(`M35 ${waist} Q37 24 46 ${waist} M65 ${waist} Q63 24 54 ${waist}`);
@@ -1637,6 +1647,7 @@ function fig(spec){
   if(o.hi==='fly')g+=hi(`M50 ${waist} V34 Q50 40 45 40 M55 ${waist} V34`);
   if(o.hi==='band')g+=hi(`M33 ${waist-6} H67 V${waist} H33 Z`);
   if(o.bib)g+=S(`M37 ${waist-6} L40 -2 H60 L63 ${waist-6} Z`,c)+l('M40 -2 L32 7 M60 -2 L68 7');
+  g+=st(`M35.5 ${waist+3} L32.5 40 L${ol+2.3} ${len-2.5} M64.5 ${waist+3} L67.5 40 L${100-ol-2.3} ${len-2.5}`)+xx([33,waist],[67,waist]);
  } else if(o.t==='swim'){g=S('M26 30 H74 L80 68 L58 70 L50 58 L42 70 L20 68 Z',c)+S('M26 22 H74 V30 H26 Z','#b3a0ff')+l('M47 30 l-3 10 M53 30 l3 10');}
  else if(o.t==='collar'){
   const k=o.k;g=S('M22 84 Q26 60 38 54 H62 Q74 60 78 84 Z',c);
@@ -1645,7 +1656,9 @@ function fig(spec){
   if(k==='flat')g+=S('M38 54 Q20 62 34 74 Q48 70 50 58 Z','#fff')+S('M62 54 Q80 62 66 74 Q52 70 50 58 Z','#fff');
  }
  else if(o.t==='band'){g=S('M10 40 H90 V56 H10 Z',c)+l('M22 40 V56 M78 40 V56 M50 40 V56',true)+dot(16,48)+(o.adj?S('M30 44 h12 v8 h-12 z M58 44 h12 v8 h-12 z','#b3a0ff'):'');g+=S('M22 56 L18 84 H42 L50 66 L58 84 H82 L78 56 Z','#f4f5ef');}
- return `<svg viewBox="0 -4 100 104" aria-hidden="true">${g}</svg>`;
+ if(o.t==='suit')g=`<g transform="translate(-9 -20) scale(.59)" fill="${FAB}" stroke="${GS}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M54 52 C46 58 44 72 42 92 C38 120 36 150 36 176 L52 180 C56 150 60 122 64 100 Z M146 52 C154 58 156 72 158 92 C162 120 164 150 164 176 L148 180 C144 150 140 122 136 100 Z"/><path d="M84 38 C74 44 62 46 54 52 L62 98 C66 112 68 128 68 138 C66 160 62 180 60 196 C72 200 86 200 94 197 C98 195 100 188 100 178 C100 188 102 195 106 197 C114 200 128 200 140 196 C138 180 134 160 132 138 C132 128 134 112 138 98 L146 52 C138 46 126 44 116 38 C106 33 94 33 84 38 Z"/><path fill="none" d="M84 38 C80 48 76 58 72 72 L84 81 L78 88 L100 134 C96 100 90 70 86 37 M116 38 C120 48 124 58 128 72 L116 81 L122 88 L100 134 C104 100 110 70 114 37 M100 134 L100 178"/><path fill="none" stroke-width="1.4" d="M77 108 L78 156 M123 108 L122 156 M65 158 L89 160 L88 167 L65 165 Z M135 158 L111 160 L112 167 L135 165 Z M114 92 L131 88 L132 93 L115 97 Z"/><path fill="none" stroke-width=".9" stroke-dasharray="3 3" d="M57 55 L64 96 C69 112 71 128 71 138 L64 192 M143 55 L136 96 C131 112 129 128 129 138 L136 192"/><circle cx="103" cy="139" r="3"/><circle cx="103" cy="158" r="3"/><path fill="none" stroke-width="1.2" d="M51 49l6 6M57 49l-6 6M143 49l6 6M149 49l-6 6M65 135l6 6M71 135l-6 6M129 135l6 6M135 135l-6 6"/></g>`;
+ let weave='';for(let x=-70;x<110;x+=4)weave+=`M${x} -8l52 112`;
+ return `<svg class="chalk" viewBox="-4 -8 108 112" aria-hidden="true"><rect x="-4" y="-8" width="108" height="112" rx="9" fill="${FAB}"/>${g}<path d="${weave}" stroke="#fff" stroke-width=".35" opacity=".07"/><path d="M50 -5V101M1 24H99M1 57H99M1 88H99" fill="none" stroke="${GS}" stroke-width=".35" stroke-dasharray="6 2.5 1 2.5" opacity=".38"/></svg>`;
 }
 const ART={
 'Soprabito casual':'top len=92 n=shirt f=zip pk=patch c=green','Giubbotto casual':'top len=74 n=shirt f=zip pk=welt hem c=tan','Giacca di jeans':'top len=74 n=shirt pk=two yoke hem c=blue','Giacca a vento (anorak)':'top len=86 n=hood f=half pk=kang c=red',
@@ -1657,7 +1670,7 @@ const ART={
 'Manica raglan su blocco kimono':'top sl=wide raglan=hi n=crew c=tan','Manica sagomata con cucitura dietro':'top n=crew seam c=tan','Kimono più aderente':'top sl=wide n=vee f= fit c=red','Tassello sottomanica':'top sl=wide n=crew gusset c=tan','Giromanica abbassato':'top n=crew drop hi=arm c=grey','Spalla allungata':'top n=crew drop hi=sleeve c=grey','Manica con spallina':'top n=crew pad c=green','Manica con carré':'top n=crew yoke raglan c=green','Raglan classico':'top n=crew raglan=hi c=blue','Raglan comodo':'top n=crew raglan=hi w=23 c=blue','Raglan sopra manica / due pezzi':'top len=82 n=shirt raglan=hi seam c=tan','Spalle imbottite alte':'top n=lapel pad fit c=dark','Polsini':'top n=shirt cuff hi=cuff c=cream',
 'Davanti standard, doppiopetto, listini':'top n=shirt f=double hi=front c=cream','Chiusure con zip (4 varianti)':'top n=stand f=zip hi=front c=green','Patta (2 varianti)':'bot hi=fly c=grey',
 'Collo dritto e convertibile':'collar k=stand','Colli camicia (3 varianti)':'collar k=shirt','Colli a scialle / rollati':'top n=shawl hi=lapel c=grey','Revers sartoriali':'top n=lapel hi=lapel fit c=dark','Revers per capi casual':'top n=lapel hi=lapel pk=patch c=tan','Colli piatti':'collar k=flat',
-'Giacca da abito classica':'top len=80 n=lapel fit pk=welt c=dark','Giacca da abito comoda':'top len=80 n=lapel pk=welt w=22 c=dark','Manica sartoriale a due pezzi':'top len=78 n=lapel seam c=dark','Gilet classico':'top sl=none len=70 n=vee f=buttons fit pk=welt c=grey','Pantaloni classici':'bot crease c=dark',
+'Giacca da abito classica':'suit','Giacca da abito comoda':'top len=80 n=lapel pk=welt w=22 c=dark','Manica sartoriale a due pezzi':'top len=78 n=lapel seam c=dark','Gilet classico':'top sl=none len=70 n=vee f=buttons fit pk=welt c=grey','Pantaloni classici':'bot crease c=dark',
 'Camicia classica':'top n=shirt pk=chest cuff len=88 c=cream','Camicia sagomata':'top n=shirt fit cuff len=88 c=blue','Camicia casual':'top n=shirt pk=two len=86 c=green',
 'Giacche casual (blocchi)':'top len=76 n=stand f=zip c=green','Cappotti e soprabiti (blocchi)':'top len=96 n=lapel pk=welt c=tan','Maniche a uno e due pezzi':'top n=crew seam hi=sleeve c=grey',
 'Pantaloni classici, con pinces, slim':'bot pleat crease pk=side c=tan','Cinturini (3 varianti)':'band adj c=dark','Camicie casual classiche e moda':'top n=shirt pk=chest yoke len=84 c=red','Sagomature di giacca e cappotto':'top len=94 n=lapel fit panel f=double c=grey','Giacche sagomate e semi-sagomate':'top len=78 n=shirt fit panel pk=welt c=green','Giacca comoda':'top len=78 w=23 n=stand f=zip pk=patch c=grey','Trench':'top len=96 n=lapel f=double belt c=tan','Cappotti dritti e sagomati':'top len=96 n=lapel f=buttons flare c=dark','Vestaglia elegante':'top len=96 n=shawl f=wrap belt pk=patch c=red'};
