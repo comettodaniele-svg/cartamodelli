@@ -124,10 +124,7 @@ input[type=number],select,textarea{border-radius:14px;background:#fff;color:var(
 .preview{background:#fff;padding:10px}
 #v_meas h3{display:inline-block;background:var(--lime);border-radius:20px;padding:3px 12px;text-transform:uppercase;margin-top:18px}
 @media (max-width:600px){header::after{width:42%;top:55%}header p{display:none}h1{font-size:38px;margin-top:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{padding:12px 9px}.tile span{font-size:13px}}
-.book{background:var(--lav2);color:var(--ink);border-radius:24px;padding:14px 18px;margin:0 0 14px}
-.book small{text-transform:uppercase;font-weight:700;font-size:12px}
-.book p{margin:4px 0 0;font-size:15px;max-width:90ch}
-.book .sub{font-size:12px;color:#3f3f3b}
+.book{margin:0 2px 10px;font-size:12px;color:#c9cac3}
 </style>
 </head>
 <body>
@@ -184,7 +181,7 @@ const L=o=>o[LANG]??o.it;
 const T3=(it,de,en)=>({it,de,en});
 const UI={
  title:T3('Cartamodelli uomo su misura','Herren-Schnittmuster nach Maß','Made-to-measure menswear patterns'),
- intro:T3('Scegli il capo, inserisci le misure in cm e scarica il cartamodello in scala reale. Costruzione dai blocchi di W. Aldrich, Metric Pattern Cutting for Menswear (5ª ed.). Uso personale.','Kleidungsstück wählen, Maße in cm eintragen und das Schnittmuster in Originalgröße herunterladen. Konstruktion nach den Grundschnitten von W. Aldrich, Metric Pattern Cutting for Menswear (5. Aufl.). Für den privaten Gebrauch.','Choose a garment, enter your measurements in cm and download the pattern at full size. Drafted from the blocks in W. Aldrich, Metric Pattern Cutting for Menswear (5th ed.). For personal use.'),
+ intro:T3('Scegli il capo, inserisci le misure in cm e scarica il cartamodello in scala reale. Uso personale.','Kleidungsstück wählen, Maße in cm eintragen und das Schnittmuster in Originalgröße herunterladen. Für den privaten Gebrauch.','Choose a garment, enter your measurements in cm and download the pattern at full size. For personal use.'),
  tabMenu:T3('Modelli','Modelle','Patterns'),tabMeas:T3('Le mie misure','Meine Maße','My measurements'),backMenu:T3('← Tutti i modelli','← Alle Modelle','← All patterns'),saveM:T3('Salva misure','Maße speichern','Save measurements'),zoom:T3('Ingrandisci / riduci il disegno','Zeichnung vergrößern / verkleinern','Zoom drawing in / out'),
  garment:T3('Capo','Kleidungsstück','Garment'),
  measures:T3('Le tue misure (cm)','Deine Maße (cm)','Your measurements (cm)'),
@@ -1667,7 +1664,7 @@ function menuHTML(){
  const sec=(id,title,cards)=>`<section id="${id}"><h2>${esc(title)}</h2><div class="grid">${cards}</div></section>`;
  const names=[L(SEC0),...CAT.map(c=>L(c[0]))];
  const base=sec('s0',names[0],Object.keys(BASEART).map(k=>`<button type="button" class="tile" data-go="${k}">${fig(BASEART[k])}<span>${esc(L(G[k].name))}</span></button>`).join(''));
- const book=`<aside class="book"><small>${esc(L(T3('Il libro','Das Buch','The book')))}</small><p>Winifred Aldrich, <cite>Metric Pattern Cutting for Menswear</cite>, ${esc(L(T3('5ª edizione','5. Auflage','5th edition')))}. Chichester, John Wiley &amp; Sons, 2011. ISBN 978-1-4051-8293-5. © 1980–2011 Winifred Aldrich.</p><p class="sub">${esc(L(T3('Le costruzioni e la divisione in capitoli seguono il libro, con adattamenti. Disegni e istruzioni di questo programma non sono quelli del libro. Progetto personale non ufficiale, non affiliato all’autrice né all’editore.','Konstruktionen und Kapiteleinteilung folgen dem Buch, mit Anpassungen. Zeichnungen und Anleitungen dieses Programms stammen nicht aus dem Buch. Inoffizielles privates Projekt, ohne Verbindung zu Autorin oder Verlag.','Drafts and chapter order follow the book, with adaptations. The drawings and instructions in this program are not the book’s. Unofficial personal project, not affiliated with the author or publisher.')))}</p></aside>`;
+ const book=`<p class="book">${esc(L(T3('Liberamente tratto da','Frei nach','Loosely based on')))} W. Aldrich, <cite>Metric Pattern Cutting for Menswear</cite>, ${esc(L(T3('5ª ed.','5. Aufl.','5th ed.')))}, Wiley, 2011</p>`;
  return book+`<div class="chips">${names.map((n,i)=>`<button type="button" data-sec="s${i}">${esc(n)}</button>`).join('')}</div>`+base+
   CAT.map(([title,list],i)=>sec('s'+(i+1),L(title),list.filter(c=>c.base).map(c=>card(c.n.it,L(c.n),c.base,OWN.has(c.n.it)?'':L(T3('apre il blocco base','öffnet Grundschnitt','opens base block')))).join(''))).join('');
 }
