@@ -1590,7 +1590,7 @@ function fig(spec){
   const suit=o.t==='suit';
   if(suit){o.len='80';o.n='lapel';o.fit='1';o.pk='welt';}
   const len=+(o.len||84),k=(+(o.w||20)-20)*2,sl=o.sl||'long',n=o.n||'crew',fit=!!o.fit;
-  const H=Math.round(196+(len-80)*2.6),SX=54-k,SY=52,AX=62-k,AY=sl==='wide'?118:98+k,WX=(fit?69:63)-k,HX=60-k-(o.flare?9:0);
+  const H=Math.round(196+(len-80)*2.6),SX=48-k,SY=52,AX=60-k,AY=sl==='wide'?118:100+k,WX=(fit?65:61)-k,HX=(fit?63:61)-k-(o.flare?7:0);
   const f=o.f||(n==='crew'?'':'buttons'),VY=Math.min(n==='shawl'?140:134,H-36),vest=sl==='none';
   const cut=n==='lapel'&&f==='buttons'&&!o.belt&&len<90&&!o.pk?.startsWith('patch'); // davanti arrotondato
   const tail=n==='shirt'&&f==='buttons'&&len>=82&&o.pk!=='patch';                     // falda da camicia
@@ -1601,7 +1601,7 @@ function fig(spec){
   g+=both(q=>{
    if(sl==='none')return '';
    if(sl==='short')return S(`M${q(sx)} ${sy} C${q(sx-10)} ${sy+8} ${q(sx-16)} ${sy+24} ${q(sx-20)} ${sy+40} L${q(sx-3)} ${sy+48} C${q(sx+1)} ${sy+44} ${q(AX-2)} ${AY} ${q(AX+2)} ${AY} Z`)+st(`M${q(sx-18)} ${sy+36} L${q(sx-2)} ${sy+43} M${q(sx+1)} ${sy+6} C${q(sx-6)} ${sy+16} ${q(sx-9)} ${sy+28} ${q(sx-11)} ${sy+38}`);
-   if(sl==='wide')return S(`M${q(SX)} ${SY} L${q(SX-28)} ${SY+62} L${q(SX-13)} ${SY+80} L${q(AX+2)} ${AY} Z`)+st(`M${q(SX-24)} ${SY+59} L${q(SX-10)} ${SY+75} M${q(SX)} ${SY+6} L${q(SX-21)} ${SY+57}`);
+   if(sl==='wide')return S(`M${q(SX)} ${SY} L${q(SX-23)} ${SY+62} L${q(SX-9)} ${SY+80} L${q(AX+2)} ${AY} Z`)+st(`M${q(SX-19)} ${SY+59} L${q(SX-6)} ${SY+75} M${q(SX)} ${SY+6} L${q(SX-17)} ${SY+57}`);
    let s=S(`M${q(sx)} ${sy} C${q(sx-8)} ${sy+6} ${q(sx-10)} ${sy+20} ${q(sx-12)} ${sy+40} C${q(sx-16)} ${sy+68} ${q(sx-18)} ${sy+98} ${q(sx-18)} ${sy+124} L${q(sx-2)} ${sy+128} C${q(sx+2)} ${sy+98} ${q(sx+6)} ${sy+70} ${q(AX+2)} ${AY+2} Z`);
    s+=st(`M${q(sx+2)} ${sy+6} C${q(sx-6)} ${sy+22} ${q(sx-8)} ${sy+68} ${q(sx-13)} ${sy+122}`);
    if(o.cuff)s+=(o.hi==='cuff'?hi:l)(`M${q(sx-18)} ${sy+110} L${q(sx-1)} ${sy+114}`)+(o.hi==='cuff'?hi(`M${q(sx-18)} ${sy+123} L${q(sx-2)} ${sy+127}`):'')+st(`M${q(sx-18)} ${sy+114} L${q(sx-2)} ${sy+118}`)+dot(q(sx-12),sy+119,1.8);
@@ -1612,8 +1612,8 @@ function fig(spec){
   // ---- corpo ----
   const arm=vest?`C${SX+16} 66 ${SX+12} 90 ${AX} ${AY+6}`:`C${SX+5} 66 ${AX-1} 82 ${AX} ${AY}`;
   const armR=vest?`C${m(SX+12)} 90 ${m(SX+16)} 66 ${m(SX)} ${SY}`:`C${m(AX-1)} 82 ${m(SX+5)} 66 ${m(SX)} ${SY}`;
-  const side=H>170?`C${AX+4} 112 ${WX} 126 ${WX} 138 C${WX-1} 160 ${HX+1} ${H-20} ${HX} ${H}`:`L${HX+2} ${H}`;
-  const sideR=H>170?`C${m(HX+1)} ${H-20} ${m(WX-1)} 160 ${m(WX)} 138 C${m(WX)} 126 ${m(AX+4)} 112 ${m(AX)} ${vest?AY+6:AY}`:`L${m(AX)} ${vest?AY+6:AY}`;
+  const side=H>170?`C${AX+1} 112 ${WX} 124 ${WX} 138 C${WX} 160 ${HX} ${H-20} ${HX} ${H}`:`L${HX+2} ${H}`;
+  const sideR=H>170?`C${m(HX)} ${H-20} ${m(WX)} 160 ${m(WX)} 138 C${m(WX)} 124 ${m(AX+1)} 112 ${m(AX)} ${vest?AY+6:AY}`:`L${m(AX)} ${vest?AY+6:AY}`;
   const hem=cut?`C72 ${H+4} 86 ${H+4} 94 ${H+1} C98 ${H-1} 100 ${H-8} 100 ${H-18} C100 ${H-8} 102 ${H-1} 106 ${H+1} C114 ${H+4} 128 ${H+4} ${m(HX)} ${H}`
     :vest?`L88 ${H+14} L100 ${H+4} L112 ${H+14} L${m(HX)} ${H}`
     :tail?`C${HX+10} ${H} ${HX+18} ${H+9} 100 ${H+9} C${m(HX+18)} ${H+9} ${m(HX+10)} ${H} ${m(HX)} ${H}`
@@ -1623,7 +1623,7 @@ function fig(spec){
   g+=both(q=>st(`M${q(SX+4)} 55 C${q(AX+1)} 72 ${q(AX+3)} 86 ${q(AX+3)} ${AY} C${q(AX+8)} 114 ${q(WX+4)} 126 ${q(WX+4)} 138 L${q(HX+4)} ${H-4}`));
   g+=st(`M${HX+3} ${H-5} Q100 ${H+1} ${m(HX+3)} ${H-5}`);
   if((fit||n==='lapel')&&H>170&&!o.panel)g+=both(q=>l(`M${q(77-k/2)} 108 C${q(79-k/2)} 124 ${q(79-k/2)} 140 ${q(78-k/2)} ${Math.min(156,H-24)}`));
-  if(o.panel)g+=both(q=>l(`M${q(70)} 58 C${q(80)} 86 ${q(76)} 118 ${q(78)} 138 C${q(80)} 162 ${q(74)} ${H-24} ${q(73)} ${H-1}`));
+  if(o.panel)g+=both(q=>l(`M${q(70)} 58 C${q(77)} 86 ${q(75)} 118 ${q(76)} 138 C${q(77)} 162 ${q(74)} ${H-24} ${q(73)} ${H-1}`));
   if(o.yoke)g+=l(`M${SX+6} 72 Q100 80 ${m(SX+6)} 72`)+st(`M${SX+7} 76 Q100 84 ${m(SX+7)} 76`);
   if(o.raglan){const r=both(q=>`M${q(88)} 37 C${q(82)} 62 ${q(72)} 84 ${q(AX)} ${AY}`);g+=o.raglan==='hi'?both(q=>hi(`M${q(88)} 37 C${q(82)} 62 ${q(72)} 84 ${q(AX)} ${AY}`)):both(q=>l(`M${q(88)} 37 C${q(82)} 62 ${q(72)} 84 ${q(AX)} ${AY}`)+st(`M${q(84)} 39 C${q(78)} 60 ${q(69)} 80 ${q(AX-1)} ${AY-6}`));}
   if(o.gusset)g+=both(q=>hi(`M${q(AX)} ${AY-10} L${q(AX+11)} ${AY+3} L${q(AX+2)} ${AY+17} L${q(AX-9)} ${AY+4} Z`));
@@ -1657,11 +1657,11 @@ function fig(spec){
   if(f==='buttons'){g+=l(`M100 ${top} V${end}`)+(n==='lapel'?'':st(`M95 ${top+2} V${end-3} M105 ${top+2} V${end-3}`));
    if(n==='lapel'){for(let y=VY+5,i=0;i<(len>=90?3:2)&&y<end-4;i++,y+=20)g+=l(`M97 ${y} h6`)+dot(103.5,y,2.8);}
    else for(let y=top+9;y<end-6;y+=vest?14:19)g+=dot(100,y);}
-  if(f==='double'){g+=l(`M114 ${top-6} V${end}`);for(let y=top+6,i=0;i<3&&y<H-12;i++,y+=22)g+=dot(88,y,2.8)+dot(108,y,2.8);if(o.hi==='front')g+=hi(`M100 ${top} V${end}`)+hi(`M114 ${top-6} V${end}`);}
+  if(f==='double'){g+=l(`M84 ${top-6} V${end}`);for(let y=top+6,i=0;i<3&&y<H-12;i++,y+=22)g+=dot(90,y,2.8)+dot(110,y,2.8);if(o.hi==='front')g+=hi(`M100 ${top} V${end}`)+hi(`M84 ${top-6} V${end}`);}
   else if(o.hi==='front')g+=hi(`M100 ${top} V${end}`);
   if(f==='zip'){g+=(o.hi==='front'?'':l(`M100 ${top} V${end}`))+st(`M96.5 ${top} V${end-2} M103.5 ${top} V${end-2}`);for(let y=top+14;y<end-4;y+=7)g+=l(`M97.8 ${y} h4.4`);g+=S(`M97.5 ${top+2} h5 l1 10 h-7 z`);}
   if(f==='half'){g+=S('M95 47 H105 V100 L100 104 L95 100 Z')+st('M97 49 V99 M103 49 V99')+dot(100,60,2)+dot(100,74,2)+dot(100,88,2);}
-  if(f==='wrap')g+=l(`M${n==='shawl'?100:114} ${n==='shawl'?VY:top} C${n==='shawl'?95:105} ${VY+20} 88 ${H-30} 86 ${H+3}`);
+  if(f==='wrap')g+=l(`M${n==='shawl'?100:112} ${n==='shawl'?VY:top} C${n==='shawl'?95:96} ${VY+20} 88 ${H-30} 86 ${H+3}`);
   if(o.belt){g+=S(`M${WX-1} 133 Q100 137 ${m(WX-1)} 133 L${m(WX-1)} 145 Q100 149 ${WX-1} 145 Z`)+st(`M${WX+2} 139 Q100 143 ${m(WX+2)} 139`);
    g+=f==='wrap'?S('M94 136 h12 v13 h-12 z')+S(`M95 149 L84 ${H-16} L93 ${H-14} L101 149 Z`)+S(`M102 149 L112 ${H-22} L120 ${H-24} L107 147 Z`):S('M90 134 h20 v14 h-20 z')+l('M100 134 v14');}
   g+=xx([SX,SY],[m(SX),SY]);if(H>170&&!o.belt)g+=xx([WX,138],[m(WX),138]);
@@ -1670,16 +1670,16 @@ function fig(spec){
   if(o.set){g+=trousers(H+14,H+112)+S(`M${WX+4} ${H+10} H${m(WX+4)} V${H+17} H${WX+4} Z`)+l(`M97 ${H+17} l-5 14 M103 ${H+17} l5 14`);y1=H+112;}
 
  } else if(o.t==='bot'){
-  const short=!!o.short,leg=o.leg||'straight',HY=short?150:232,OH=short?60:leg==='slim'?74:leg==='wide'?58:68,W=short?34:leg==='slim'?19:leg==='wide'?36:25,CY=short?122:126;
-  const side=q=>`C${q(66)} 76 ${q(63)} 90 ${q(63)} 102`;
-  g+=S(`M70 60 ${side(x=>x)} C${short?62:65} ${short?120:150} ${OH} ${short?135:192} ${OH} ${HY} L${OH+W} ${HY} L100 ${CY} L${m(OH+W)} ${HY} L${m(OH)} ${HY} C${m(OH)} ${short?135:192} ${m(short?62:65)} ${short?120:150} ${m(63)} 102 C${m(63)} 90 ${m(66)} 76 ${m(70)} 60 Z`);
-  g+=both(q=>st(`M${q(72)} 64 C${q(69)} 78 ${q(66.5)} 90 ${q(66.5)} 102 C${q(short?66:68)} ${short?118:150} ${q(OH+3.5)} ${short?132:192} ${q(OH+3.5)} ${HY-3} M${q(OH+4)} ${HY-6} L${q(OH+W-3)} ${HY-6}`)+l(`M${q(OH+W-.5)} ${HY-.5} L${q(99)} ${CY}`));
+  const short=!!o.short,leg=o.leg||'straight',HY=short?150:232,OH=short?66:leg==='slim'?78:leg==='wide'?62:72,W=short?30:leg==='slim'?17:leg==='wide'?34:23,CY=short?122:126;
+  const side=q=>`C${q(69)} 74 ${q(68)} 88 ${q(68)} 102`;
+  g+=S(`M70 60 ${side(x=>x)} C${short?67:69} ${short?120:150} ${OH} ${short?135:192} ${OH} ${HY} L${OH+W} ${HY} L100 ${CY} L${m(OH+W)} ${HY} L${m(OH)} ${HY} C${m(OH)} ${short?135:192} ${m(short?67:69)} ${short?120:150} ${m(68)} 102 C${m(68)} 88 ${m(69)} 74 ${m(70)} 60 Z`);
+  g+=both(q=>st(`M${q(72)} 64 C${q(72)} 76 ${q(71.5)} 88 ${q(71.5)} 102 C${q(short?70:72)} ${short?118:150} ${q(OH+3.5)} ${short?132:192} ${q(OH+3.5)} ${HY-3} M${q(OH+4)} ${HY-6} L${q(OH+W-3)} ${HY-6}`)+l(`M${q(OH+W-.5)} ${HY-.5} L${q(99)} ${CY}`));
   g+=l(`M100 60 V${CY}`)+(o.hi==='fly'?hi:st)('M108 60 V96 Q108 111 100 113')+(o.hi==='fly'?hi('M100 60 V113'):'');
   if(!o.crease&&!short)g+=both(q=>st(`M${q(86)} 100 L${q(OH+W/2)} ${HY-10}`));
   if(o.crease)g+=both(q=>l(`M${q(83)} ${o.pleat?86:92} L${q(OH+W/2)} ${HY-2}`));
-  if(o.pk==='side'||o.pk==='cargo')g+=both(q=>l(`M${q(76)} 60 Q${q(74)} 82 ${q(64.5)} 90`)+st(`M${q(79)} 61 Q${q(77)} 86 ${q(64)} 94`));
-  if(o.pk==='jeans'){g+=both(q=>l(`M${q(65)} 82 Q${q(86)} 80 ${q(90)} 60`)+st(`M${q(65)} 85.5 Q${q(89)} 84 ${q(93.5)} 61`)+dot(q(66.5),81.5,1.4)+dot(q(89),62.5,1.4))+l('M72 66 H84 V76');}
-  if(o.pk==='cargo'){const y=short?104:142;g+=both(q=>{const a=q(short?57:62),b=q(short?83:88),L0=Math.min(a,b);return S(`M${L0} ${y} h26 v28 h-26 z`)+st(`M${L0+3} ${y+12} v13 h20 v-13`)+l(`M${L0+13} ${y+10} v18`)+S(`M${L0-1} ${y-3} h28 v11 l-14 4 l-14 -4 z`)+dot(L0+13,y+7,1.8);});}
+  if(o.pk==='side'||o.pk==='cargo')g+=both(q=>l(`M${q(76)} 60 Q${q(76)} 82 ${q(68.5)} 90`)+st(`M${q(79)} 61 Q${q(79)} 86 ${q(69)} 94`));
+  if(o.pk==='jeans'){g+=both(q=>l(`M${q(69)} 82 Q${q(86)} 80 ${q(90)} 60`)+st(`M${q(69)} 85.5 Q${q(89)} 84 ${q(93.5)} 61`)+dot(q(71),81.5,1.4)+dot(q(89),62.5,1.4))+l('M72 66 H84 V76');}
+  if(o.pk==='cargo'){const y=short?104:142;g+=both(q=>{const a=q(short?64:66),b=q(short?90:92),L0=Math.min(a,b);return S(`M${L0} ${y} h26 v28 h-26 z`)+st(`M${L0+3} ${y+12} v13 h20 v-13`)+l(`M${L0+13} ${y+10} v18`)+S(`M${L0-1} ${y-3} h28 v11 l-14 4 l-14 -4 z`)+dot(L0+13,y+7,1.8);});}
   if(o.pleat)g+=both(q=>hi(`M${q(84)} 60 L${q(83)} 86`)+l(`M${q(79)} 60 L${q(81)} 78`));
   // cinturino
   g+=S('M70 49 H130 V60 H70 Z');
@@ -1690,18 +1690,18 @@ function fig(spec){
   if(o.stitch)g+=both(q=>st(`M${q(OH+W-3.5)} ${HY-2} L${q(97)} ${CY+2}`));
   y0=47;y1=HY+2;
   if(o.bib){y0=4;g+=both(q=>S(`M${q(83)} 16 L${q(84)} 2 L${q(91)} 2 L${q(91)} 14 Z`)+S(`M${q(78)} 49 L${q(72)} 41 L${q(72)} 49 Z`))+S('M80 49 L83 12 H117 L120 49 Z')+st('M83.5 47 L86 15.5 H114 L116.5 47')+S('M90 24 H110 V41 H90 Z')+st('M92.5 26.5 H107.5 V38.5 H92.5 Z')+dot(85.5,17,2.6)+dot(114.5,17,2.6);}
-  g+=xx([70,60],[130,60],[63,102],[137,102]);
+  g+=xx([70,60],[130,60],[68,102],[132,102]);
 
  } else if(o.t==='swim'){
-  g+=S('M66 90 H134 L150 172 L112 178 L100 150 L88 178 L50 172 Z')+S('M66 76 H134 V90 H66 Z');
+  g+=S('M66 90 H134 L142 170 L110 175 L100 146 L90 175 L58 170 Z')+S('M66 76 H134 V90 H66 Z');
   for(let x=70;x<132;x+=5)g+=l(`M${x} 79 v8`);
   g+=l('M98 84 C90 78 86 88 93 87 C96 87 98 86 100 84 C102 86 104 87 107 87 C114 88 110 78 102 84 M99 85 l-7 24 M101 85 l8 23');
-  g+=l('M100 90 V150')+st('M95 92 V138 Q96 146 100 150 M105 92 V138 Q104 146 100 150')+both(q=>hi(`M${q(72)} 91 L${q(61)} 172`)+st(`M${q(69)} 93 L${q(55)} 170 M${q(54)} 167 L${q(87)} 173`)+l(`M${q(68)} 98 Q${q(78)} 112 ${q(65)} 118`))+dot(92,110,2)+dot(108,109,2)+xx([66,90],[134,90]);
+  g+=l('M100 90 V150')+st('M95 92 V138 Q96 146 100 150 M105 92 V138 Q104 146 100 150')+both(q=>hi(`M${q(72)} 91 L${q(68)} 172`)+st(`M${q(69)} 93 L${q(62)} 168 M${q(61)} 165 L${q(90)} 170`)+l(`M${q(68)} 98 Q${q(78)} 112 ${q(66)} 118`))+dot(92,110,2)+dot(108,109,2)+xx([66,90],[134,90]);
   y0=76;y1=178;
 
  } else if(o.t==='collar'){
   const k=o.k;
-  g+=S('M44 196 C46 160 56 142 84 132 L86 108 C94 112 106 112 114 108 L116 132 C144 142 154 160 156 196 Q100 204 44 196 Z');
+  g+=S('M28 196 C30 158 46 144 84 132 L85 108 C94 112 106 112 115 108 L116 132 C154 144 170 158 172 196 Q100 204 28 196 Z');
   g+=both(q=>l(`M${q(86)} 122 L${q(52)} 156`)+st(`M${q(84)} 128 L${q(50)} 161 M${q(62)} 148 C${q(72)} 164 ${q(70)} 184 ${q(70)} 197`))+l('M100 124 V200');
   if(k==='stand'){g+=S('M85 110 L86 82 C94 76 106 76 114 82 L115 110 C106 122 94 122 85 110 Z')+hi('M86 82 C94 76 106 76 114 82')+st('M89 86 C96 82 104 82 111 86 M89 108 C96 116 104 116 111 108')+l('M100 90 V118')+dot(104,110,2.8);y0=78;}
   if(k==='shirt'){g+=S('M86 108 L87 92 C95 88 105 88 113 92 L114 108 C106 118 94 118 86 108 Z')+both(q=>S(`M${q(87)} 90 C${q(94)} 92 ${q(98)} 98 ${q(100)} 108 L${q(80)} 148 L${q(62)} 122 Z`)+st(`M${q(87)} 95 C${q(92)} 97 ${q(94)} 101 ${q(96)} 108 L${q(79.5)} 141 L${q(66)} 121.5`)+hi(`M${q(100)} 108 L${q(80)} 148 L${q(62)} 122`))+dot(100,116,2.8);y0=88;}
