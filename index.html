@@ -838,7 +838,7 @@ function swimTrunks(m){
  const g=Piece(T3('Tassello','Zwickel','Gusset')),dn=P(0,-0.5);
  g.path(add(f[19],dn),[CU(add(cut.c2,dn),add(cut.c1,dn),add(t24,dn)),LN(f[20]),LN(f[23])]);
  g.line(f[24],f[19],DASH).tag(P(f[23].x+0.4,f[23].y-1),L(T3('in piega 19–23','im Bruch 19–23','fold 19–23'))).text(P(4,hf-2.5),L(T3('TASSELLO 1x in piega','ZWICKEL 1x im Bruch','GUSSET cut 1 on fold')),0.42,{anchor:'middle'});
- return {pieces:[back,front,g],stats:[[num(4*W)+' cm',L(T3('giro ai fianchi (da stirare sul corpo)','Hüftweite (ungedehnt)','hip girth (unstretched)'))],[num(m.seat-4*W)+' cm',L(T3('quanto deve cedere il tessuto','negative Weite','negative ease'))]],bad:W<10};
+ return {pieces:[back,front,g],stats:[[num(4*W)+' cm',L(T3('giro ai fianchi (tessuto non teso)','Hüftweite (ungedehnt)','hip girth (unstretched)'))],[num(m.seat-4*W)+' cm',L(T3('quanto deve cedere il tessuto','negative Weite','negative ease'))]],bad:W<10};
 }
 // ---------- cinture (p. 224) ----------
 function waistbands(m,type){
@@ -1350,6 +1350,10 @@ const G={
 };
 
 // ---------- istruzioni di cucito (testi originali) ----------
+function beforeList(k){const l=[...L(COMMON.before)];
+ if(k==='swim')l[0]=L(T3('Lava tessuto e fodera come laverai il costume, poi falli asciugare e riposare in piano. Non stirare il lycra (il calore rovina l’elastico); se serve, solo ferro al minimo con un panno, se l’etichetta lo permette.','Stoff und Futter wie später die Badehose waschen, flach trocknen und entspannen lassen. Lycra nicht bügeln (Hitze schadet dem Elastan); falls nötig nur auf niedrigster Stufe mit Tuch, wenn das Etikett es erlaubt.','Wash fabric and lining as you will wash the trunks, then dry flat and let them relax. Do not iron lycra (heat damages the elastane); if you must, lowest setting with a press cloth, only if the label allows it.'));
+ if(['jeans','cargo','trouserC','trouserF'].includes(k))l.push(L(T3('Attenzione: con i calcoli del libro la vita dei pezzi cuciti risulta circa 7–8 cm più larga del cinturino. Controllalo sulla tela di prova e stringi su fianchi o centro dietro, sfumando verso il bacino.','Achtung: Nach den Berechnungen des Buchs ist die Taille der genähten Teile etwa 7–8 cm weiter als der Bund. Am Probeteil prüfen und an Seiten- oder Gesäßnaht zur Hüfte auslaufend enger nähen.','Note: following the book’s figures, the sewn waist edge is about 7–8 cm wider than the waistband. Check on the test garment and take in at the sides or centre back, tapering towards the seat.')));
+ return l;}
 const COMMON={
  before:T3(['Lava e stira il tessuto prima di tagliare, così non si ritira dopo.','Stampa al 100 %, controlla il quadrato 10 × 10 cm, unisci i fogli e ritaglia la carta.','Prova sempre il modello con un tessuto economico (tela di prova) prima di quello buono.'],
   ['Stoff vor dem Zuschnitt waschen und bügeln, damit nichts nachträglich einläuft.','Mit 100 % drucken, das 10 × 10 cm Quadrat prüfen, Blätter kleben und Schnitt ausschneiden.','Vor dem guten Stoff immer ein Probeteil aus günstigem Stoff nähen.'],
@@ -1708,7 +1712,7 @@ function buildUI(){
  const I=INS[INSKEY[state.garment]];
  $('instr').innerHTML=`<h2>${esc(L(T3('Istruzioni','Anleitung','Instructions')))}: ${esc(L(g.name))}</h2>`+
   `<h3>${esc(L(T3('Tessuto','Stoff','Fabric')))}</h3><p style="margin:0;font-size:14px">${esc(L(I.fabric))}</p>`+
-  `<h3>${esc(L(T3('Prima di tagliare','Vor dem Zuschnitt','Before cutting')))}</h3><ul>${L(COMMON.before).map(s=>`<li>${esc(s)}</li>`).join('')}<li>${esc(L(G[state.garment].note||COMMON.allow))}</li></ul>`+
+  `<h3>${esc(L(T3('Prima di tagliare','Vor dem Zuschnitt','Before cutting')))}</h3><ul>${beforeList(state.garment).map(s=>`<li>${esc(s)}</li>`).join('')}<li>${esc(L(G[state.garment].note||COMMON.allow))}</li></ul>`+
   `<h3>${esc(L(T3('Cucitura, passo per passo','Nähen, Schritt für Schritt','Sewing, step by step')))}</h3><ol>${L(I.steps).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`+
   `<p class="note">${esc(L(T3('Costruzione: pagina PDF ','Konstruktion: PDF-Seite ','Drafting: PDF page '))+g.page)}. ${esc(L(T3('Le istruzioni di cucito sono consigli generali, non il testo del libro.','Die Nähanleitung sind allgemeine Tipps, nicht der Text des Buchs.','The sewing steps are general advice, not the book’s text.')))}</p>`;
  if(state.view!=='model')return;
