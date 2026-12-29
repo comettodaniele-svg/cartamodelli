@@ -870,6 +870,7 @@ function waistbands(m,type){
  return {pieces,stats:[[num(m.tw)+' cm',L(T3('lunghezza cinturino (senza sormonti)','Bundlänge (ohne Übertritt)','waistband length (without extensions)'))],[num(D)+' cm',L(T3('altezza finita','fertige Höhe','finished depth'))]],bad:D<2||D>8};
 }
 // ---------- vestaglia elegante (p. 284) ----------
+function dot2(a,b){return a.x*b.x+a.y*b.y;}
 function gown(m){
  const c=OVER.coate,B=overBody(m,c),{y1,y2,x9,xF,xs,end,N,bSh,fSh,fN,FP,side,armB,armF}=B;
  const fx=xs-1,sx=xs+1,cx=sx-3.5,dx=fx-sx,noSA=T3('senza margini: aggiungi 1 cm','ohne Zugaben: 1 cm zugeben','no allowances: add 1 cm');
@@ -905,13 +906,21 @@ function gown(m){
  const F1=add(S2,mul(norm(sub(end2,S2)),4)),Fx=xF-7;
  front.path(F1,[quad(F1,P(Fx,y1),P(Fx,y2)),LN(P(Fx,end+1.5))],DASH,false);
  front.label(P((fx+xF)/2,y1+7),[L(UI.cutPair),L(noSA)]).points({1:p1,2:S2,4:p4,5:p5,6:p6,7:p7,A,B:Bb,FP});
- const facing=Piece(T3('Paramontura e collo sopra','Beleg mit Oberkragen','Facing and top collar'));
- facing.path(p1,[LN(P(xF+6,end+2)),LN(Bb),LN(P(Fx,end+1.5)),LN(P(Fx,y2)),quad(P(Fx,y2),P(Fx,y1),F1),LN(S2),neckSeam,LN(p6),style]);
- facing.line(P(Fx,y2+2),P(xF+6,y2-2),DASH).label(P((Fx+xF+6)/2,y2+22),[L(CUT2),L(noSA)]);
+ // paramontura in due pezzi come nel libro: taglio obliquo in vita, più alto sul bordo davanti
+ const Uf=P(xF+6,y2),Ui=P(Fx,y2+6);
+ const facing=Piece(T3('Paramontura superiore','Oberer Beleg','Upper facing'));
+ facing.path(p1,[LN(Uf),LN(Ui),LN(P(Fx,y2)),quad(P(Fx,y2),P(Fx,y1),F1),LN(S2),neckSeam,LN(p6),style]);
+ const cbA=Math.atan2(p6.y-p4.y,p6.x-p4.x)*180/Math.PI,cbR=cbA>90?cbA-180:cbA<=-90?cbA+180:cbA;
+ let cbN=norm(P(p4.y-p6.y,p6.x-p4.x));if(dot2(cbN,sub(S2,p4))<0)cbN=mul(cbN,-1); // verso l'interno del pezzo
+ facing.text(add(mid(p4,p6),mul(cbN,0.8)),L(UI.fold),0.45,{anchor:'middle',rot:cbR,color:'#a8432a'});
+ facing.label(P((Fx+xF+6)/2,y2-14),[L(UI.cut1),L(noSA)]).points({4:p4,6:p6});
+ const lower=Piece(T3('Paramontura inferiore','Unterer Beleg','Lower facing'));
+ lower.path(Uf,[LN(P(xF+6,end+2)),LN(Bb),LN(P(Fx,end+1.5)),LN(Ui)]);
+ lower.label(P((Fx+xF+6)/2,(y2+end)/2),[L(CUT2),L(noSA)]);
  const sl=overgarment(m,'coate',true).pieces.slice(2);
  const pk=rect(T3('Tasca','Tasche','Pocket'),18,24,T3('2x, 4 cm in alto per il ripiego','2x, oben 4 cm Beleg','cut 2, 4 cm top facing'));pk.line(P(0,4),P(18,4),DASH);
  const belt=rect(T3('Cintura','Gürtel','Belt'),101,12,T3('2x, unire al centro e piegare','2x, in der Mitte verbinden und falten','cut 2, join at centre and fold'));belt.line(P(0,6),P(101,6),DASH);
- return {pieces:[back,front,facing,...sl,pk,belt],stats:[[num(m.chest+2*c.w)+' cm',L(T3('petto del blocco','Brustweite des Schnitts','block chest'))],[num(m.len)+' cm',L(T3('lunghezza','Länge','length'))]],bad:xs<=x9};
+ return {pieces:[back,front,facing,lower,...sl,pk,belt],stats:[[num(m.chest+2*c.w)+' cm',L(T3('petto del blocco','Brustweite des Schnitts','block chest'))],[num(m.len)+' cm',L(T3('lunghezza','Länge','length'))]],bad:xs<=x9};
 }
 
 // ---------- raglan a due pezzi e sopramanica (p. 149) ----------
@@ -1423,9 +1432,9 @@ const INS={
    ['Einlage aufbügeln.','Teile verbinden (Schnallenversion: oberes und unteres Seitenteil lassen die Öffnung frei).','Bund an die Hose nähen, dann innen verstürzen.','Die 3 cm Zugabe hinten erlauben späteres Weiten.'],
    ['Fuse the interfacing.','Join the sections (adjuster version: top and bottom side pieces leave the opening).','Sew the band to the trousers, then the facing.','The 3 cm CB inlay lets the waist be altered later.'])},
  gown:{fabric:T3('Velluto, flanella, spugna leggera o seta pesante. Circa 3,5–4 m in altezza 150 cm. I margini NON sono inclusi (l’orlo di 5 cm sì).','Samt, Flanell, leichter Frottee oder schwere Seide. Etwa 3,5–4 m bei 150 cm. Zugaben NICHT enthalten (5 cm Saum schon).','Velvet, flannel, light towelling or heavy silk. About 3.5–4 m of 150 cm width. Seam allowances NOT included (the 5 cm hem is).'),
-  steps:T3(['Aggiungi i margini (1 cm; 2 cm sul bordo del collo).','Cuci il centro dietro del collo, poi il collo alla scollatura posteriore.','Unisci dietro e davanti a fianchi e spalle.','Applica la paramontura diritto contro diritto e rivolta.','Maniche, tasche, cintura e orlo.'],
-   ['Zugaben anfügen (1 cm; 2 cm an der Kragenkante).','Hintere Kragennaht schließen, Kragen an den hinteren Halsausschnitt nähen.','Rücken- und Vorderteile an Seiten und Schultern verbinden.','Beleg rechts auf rechts verstürzen.','Ärmel, Taschen, Gürtel und Saum.'],
-   ['Add allowances (1 cm; 2 cm on the collar edge).','Sew the collar centre back, then the collar to the back neck.','Join back and fronts at sides and shoulders.','Bag out the facing.','Sleeves, pockets, belt and hem.'])},
+  steps:T3(['Aggiungi i margini (1 cm; 2 cm sul bordo del collo).','Cuci il centro dietro del collo, poi il collo alla scollatura posteriore.','Unisci dietro e davanti a fianchi e spalle.','Unisci paramontura superiore e inferiore, poi applicala diritto contro diritto e rivolta.','Maniche, tasche, cintura e orlo.'],
+   ['Zugaben anfügen (1 cm; 2 cm an der Kragenkante).','Hintere Kragennaht schließen, Kragen an den hinteren Halsausschnitt nähen.','Rücken- und Vorderteile an Seiten und Schultern verbinden.','Oberen und unteren Beleg verbinden, dann rechts auf rechts verstürzen.','Ärmel, Taschen, Gürtel und Saum.'],
+   ['Add allowances (1 cm; 2 cm on the collar edge).','Sew the collar centre back, then the collar to the back neck.','Join back and fronts at sides and shoulders.','Join upper and lower facing, then bag it out.','Sleeves, pockets, belt and hem.'])},
 
  raglan2:{fabric:T3('Gabardine, lana o tessuto idrorepellente; fodera. Circa 2,5 m in altezza 150 cm.','Gabardine, Woll- oder wasserabweisender Stoff; Futter. Etwa 2,5 m bei 150 cm.','Gabardine, wool or water-repellent cloth; lining. About 2.5 m of 150 cm width.'),
   steps:T3(['I margini non sono inclusi: aggiungi 1 cm, orlo escluso.','Unisci sopramanica davanti e dietro lungo la cucitura centrale.','Unisci il sottomanica.','Monta le maniche ai corpi con le cuciture raglan.','Chiudi fianchi, poi colletto, chiusura e fodera (da aggiungere).'],
