@@ -464,7 +464,7 @@ function dungarees(m,o){
  // davanti: patta B-C, apertura tasca, fianchetto a parte
  const fr=full(0),A=P(x6,-5),C=P(x6+6,-5),P1=P(8,-5),P2=P(0,16);
  let j=fr.findIndex(p=>p.x>x4-1.5&&p.y>18);if(j<0)j=fr.length-1;const prev=fr[j-1],B=atY2(prev,fr[j],18);
- const fly=sample(C,[CU(P(x6+6.4,4),P(x6+6.8,9),P(x6+6.2,12)),CU(P(x6+5.4,16),P(x6+3,18),B)]);
+ const fly=sample(C,[LN(P(x6+6.8,12.4)),CU(P(x6+6.6,16),P(x6+3.5,18),B)]);
  const rest=fr.slice(j);const side=rest.filter(p=>!(p.x<0.01&&p.x>-0.01&&p.y<16));
  const n=norm(P(P2.y-P1.y,P1.x-P2.x)),nn=n.x>0?mul(n,-1):n,d=sub(P2,P1);
  const q1=add(P1,mul(nn,2)),top=atY2(q1,add(q1,d),-6),bot=lerp(q1,add(q1,d),(0-q1.x)/d.x);
@@ -475,51 +475,56 @@ function dungarees(m,o){
  fp.points({A,B,C});
  // fianchetto con sacco tasca (piega a x=15)
  const sb=Piece(T3('Fianchetto e sacco tasca','Seitenteil mit Taschenbeutel','Side front and pocket bag'));
- const curve=sample(P(0,22),[CU(P(2,26),P(9,28),P(15,28)),CU(P(21,28),P(28,26),P(30,22))]);
- poly(sb,[P(-4,-6),P(22,-6),P(30,16),...curve.slice().reverse(),P(0,14),P(-4,14)],CUT);
- sb.line(P(15,-6),P(15,28),DASH).line(P(0,-5),P(0,14),DASH).line(P1,P2,DASH).line(P(-4,-5),P(22,-5),THIN);
+ const curve=sample(P(0,21),[CU(P(3,23.6),P(9,25),P(15,25)),CU(P(21,25),P(27,23.6),P(30,21))]);
+ poly(sb,[P(-4,-6),P(22,-6),P(29.3,16),P(30,16),...curve.slice().reverse(),P(0,13),P(-4,13)],CUT);
+ sb.line(P(15,-6),P(15,25),DASH).line(P(0,-5),P(0,13),DASH).line(P1,P2,DASH).line(P(-4,-5),P(22,-5),THIN);
  sb.text(P(16,8),L(UI.fold),0.4,{rot:-90,color:'#a8432a'});sb.label(P(7.5,7),[L(UI.cutPair)]);
  // cintura davanti
  const wl=2*(x6-1),wb=Piece(T3('Cintura davanti','Vorderer Bund','Front waistband'));
  poly(wb,[P(-1,-1),P(wl+1,-1),P(wl+1,4.5),P(-1,4.5)],CUT);poly(wb,[P(0,0),P(wl,0),P(wl,3.5),P(0,3.5)],DASH);
  wb.line(P(wl/2,0),P(wl/2,3.5),THIN);wb.text(P(wl/4,2.3),L(T3('CINTURA DAVANTI 2x','VORDERBUND 2x','FRONT BAND 2x')),0.6,{anchor:'middle'});
- // pettorina (meta' sulla piega)
+ // pettorina (meta' sulla piega): 27 cm di altezza, 30 in alto (testo); curva ricalcata dallo schema, scala 14 px/cm
  const W=x6-1,bib=Piece(T3('Pettorina','Latz','Bib front'));
- const sf=sample(P(W,27),[CU(P(W-9,25),P(15,16),P(15,0))]),sc=sample(P(W+2.6,28),[CU(P(W-7,26),P(17,16),P(17,-2))]);
- poly(bib,[P(0,-2),...sc.slice().reverse(),P(0,28)],CUT);poly(bib,[P(0,0),...sf.slice().reverse(),P(0,27)],DASH);
- bib.fold(0,13);bib.label(P(W/2,20),[L(T3('Taglia 2 sulla piega','2x im Bruch','Cut 2 on fold'))]);
- // tasche della pettorina e patta
- const half=(name,h,up,tag)=>{const pc=Piece(name);
-  poly(pc,[P(0,-up),P(14,-up),P(14,h-1.6),P(11.4,h+1),P(0,h+1)],CUT);poly(pc,[P(0,0),P(13,0),P(13,h-2),P(11,h),P(0,h)],DASH);
-  pc.text(P(6.5,h/2+0.2),L(tag),0.42,{anchor:'middle'});pc.text(P(0.6,h/2),L(UI.fold),0.34,{anchor:'middle',rot:-90,color:'#a8432a'});return pc;};
- const k1=half(T3('Tasca pettorina 1','Latztasche 1','Bib pocket 1'),10,2,T3('TASCA 1','TASCHE 1','POCKET 1'));
- const k2=half(T3('Tasca pettorina 2','Latztasche 2','Bib pocket 2'),17,2,T3('TASCA 2','TASCHE 2','POCKET 2'));
- const fl=half(T3('Patta tasca','Taschenklappe','Pocket flap'),5,1,T3('PATTA 2x','KLAPPE 2x','FLAP 2x'));
+ const sf=sample(P(15,0),[LN(P(19.6,18)),CU(P(20.8,23),P(W-4.9,26),P(W,27))]),sc=sample(P(17,-2),[LN(P(21.6,17.6)),CU(P(22.8,22),P(W-3.5,25),P(W+2.6,28))]);
+ poly(bib,[P(0,-2),...sc,P(0,28)],CUT);poly(bib,[P(0,0),...sf,P(0,27)],DASH);
+ const flapPts=[P(0,0),P(14.6,0),P(14.6,3),P(13.1,4.4),P(0,4.4)];
+ const p1=[P(0,0),P(14.2,1),P(15.1,8.2),P(12.8,10.8),P(0,10.8)];
+ const p2=[P(0,0),P(13.1,0),P(15.1,14.5),P(12.6,17.2),P(0,17.2)];
+ for(const [pts,y] of [[flapPts,4.4],[p2,5.6],[p1,12.1]])poly(bib,pts.map(p=>add(p,P(0,y))),THIN,false);
+ bib.fold(0,14);bib.label(P(8,2),[L(T3('Taglia 2 sulla piega','2x im Bruch','Cut 2 on fold'))]);
+ const patch=(name,pts,cutPts,tag)=>{const pc=Piece(name);poly(pc,cutPts,CUT);poly(pc,pts,DASH);
+  const h=pts[pts.length-1].y;pc.text(P(6.5,h/2+0.4),L(tag),0.42,{anchor:'middle'});pc.text(P(0.6,h/2),L(UI.fold),0.34,{anchor:'middle',rot:-90,color:'#a8432a'});return pc;};
+ const k1=patch(T3('Tasca pettorina 1','Latztasche 1','Bib pocket 1'),p1,[P(0,-2),P(15.1,-0.9),P(16.1,8.6),P(13.2,11.8),P(0,11.8)],T3('TASCA 1','TASCHE 1','POCKET 1'));
+ const k2=patch(T3('Tasca pettorina 2','Latztasche 2','Bib pocket 2'),p2,[P(0,-2),P(13.9,-2),P(16.2,14.8),P(13,18.2),P(0,18.2)],T3('TASCA 2','TASCHE 2','POCKET 2'));
+ const fl=patch(T3('Patta tasca','Taschenklappe','Pocket flap'),flapPts,[P(0,-1),P(15.6,-1),P(15.6,3.4),P(13.5,5.4),P(0,5.4)],T3('PATTA 2x','KLAPPE 2x','FLAP 2x'));
  // dietro: fianco +3,5 cm, schiena sagomata di circa 30 cm, estensione laterale 8 x 21
- const bk=full(1),b=base.pieces[1].pts,b17=P(b[17].x,b[17].y-5),b18=P(b[18].x,-5),b19=b[19];
- const dir=norm(sub(b17,P(b19.x,b19.y-(b19.y<=ys?5:0)))),T1=add(b17,mul(dir,30/Math.abs(dir.y))),tn=norm(P(dir.y,-dir.x)),T2=add(T1,mul(tn.x<0?tn:mul(tn,-1),10));
+ const bk=full(1),b=base.pieces[1].pts,b17=P(b[17].x,b[17].y-5),b18=P(b[18].x,-5);
+ const T1=add(b17,P(-7.4,-32.5)),T2=add(T1,P(-7.9,5.5)),dir=norm(sub(T1,b17));
  const S1=P(b18.x,b18.y-3.5),E1=P(S1.x-8,S1.y),E2=P(S1.x-8,S1.y+21),E3=P(b18.x,S1.y+21);
- const arm=sample(T2,[CU(P(T2.x-0.5,T2.y+15),P(S1.x+8,S1.y),S1)]),up=[T1,...arm,E1,E2];
+ const kx=(T2.x-S1.x)/12,R=(x,y)=>P(S1.x+x*kx,S1.y+y);
+ const arm=sample(T2,[CU(R(12.4,-23),R(12.3,-17),R(12,-12)),CU(R(11.2,-4.5),R(6,-0.3),S1)]),up=[T1,...arm,E1,E2];
  const offs=(pts,dd)=>pts.map((p,i)=>{const nm=(a,c)=>{const u=norm(sub(c,a));return P(u.y,-u.x);};const n1=i?nm(pts[i-1],p):nm(p,pts[i+1]),n2=i<pts.length-1?nm(p,pts[i+1]):n1;let v=norm(add(n1,n2));const k=Math.max(0.5,v.x*n1.x+v.y*n1.y);return add(p,mul(v,dd/k));});
  const chain=up.filter((p,i)=>!i||dist(p,up[i-1])>0.4);
  let cut=offs(chain,2);const mid=Math.floor(chain.length/3);if(cut[mid].y>chain[mid].y)cut=offs(chain,-2);
  // il resto della gamba: dal punto del cavallo fino al fianco, sotto l'estensione
  const k=bk.findIndex(p=>dist(p,b17)<0.2),tail=bk.slice(k+1).filter(p=>!(p.y<S1.y+21&&p.x<b18.x+1));
- const cb=add(T1,mul(tn.x<0?tn:mul(tn,-1),-2));
+ const cb=add(T1,mul(norm(sub(T1,T2)),2));
  const bp=Piece(T3('Dietro pantaloni con schiena','Hintere Hose mit Rückenteil','Back with shaped back'));
  poly(bp,[add(cb,mul(dir,2)),b17,...tail,E3,P(E2.x,E2.y+2),...cut.slice(0,-1).reverse()],CUT);
  poly(bp,chain,DASH,false);bp.line(E2,E3,DASH).line(T1,b17,THIN).line(b18,E3,THIN).line(b17,b18,THIN);
- const x0=x9-2,pk=[P(0,0),P(14,0),P(14,12),P(11,15),P(3,15),P(0,12)];
- poly(bp,pk.map(p=>add(p,P(x0-4,3))),DASH);
- poly(bp,[P(b18.x+7,y1+8),P(b18.x+14,y1+8),P(b18.x+14,y1+30),P(b18.x+7,y1+30)],DASH);
+ const u=norm(sub(b18,b17)),nd=u.x<0?P(u.y,-u.x):P(-u.y,u.x),org=add(add(b17,mul(u,9)),mul(nd,4.5));
+ const pk=[P(0,0),P(12.4,0),P(12.4,12.2),P(10.2,14.4),P(2.2,14.4),P(0,12.2)];
+ poly(bp,pk.map(p=>add(add(org,mul(u,p.x)),mul(nd,p.y))),DASH);
+ const sx=y=>b18.x+(b[22].x-b18.x)*(y/b[22].y),rt=y1-2.5;
+ poly(bp,[P(sx(rt)+2.3,rt),P(sx(rt)+9,rt),P(sx(rt+25)+9,rt+25),P(sx(rt+25)+2.3,rt+25)],DASH);
  bp.label(P(x9,y1*0.9),[L(UI.cutPair)]);grain(bp,x9+2,y1+14,y1+m.inside/2+10);
  // tasca dietro, tasca metro, spallina
  const bpk=Piece(T3('Tasca posteriore','Gesäßtasche','Back pocket'));
- poly(bpk,[P(-1,-2),P(15,-2),P(15,12.4),P(11.4,16),P(2.6,16),P(-1,12.4)],CUT);poly(bpk,pk,DASH);bpk.text(P(7,7),L(T3('TASCA 2x','TASCHE 2x','POCKET 2x')),0.45,{anchor:'middle'});
+ poly(bpk,[P(-1,-2),P(13.4,-2),P(13.4,12.6),P(10.6,15.4),P(1.8,15.4),P(-1,12.6)],CUT);poly(bpk,pk,DASH);bpk.text(P(7,7),L(T3('TASCA 2x','TASCHE 2x','POCKET 2x')),0.45,{anchor:'middle'});
  const rp=Piece(T3('Tasca metro','Zollstocktasche','Rule pocket'));
- poly(rp,[P(-1,-2),P(8,-2),P(8,23),P(-1,23)],CUT);poly(rp,[P(0,0),P(7,0),P(7,22),P(0,22)],DASH);rp.text(P(3.5,11),L(T3('METRO 1x','METER 1x','RULE 1x')),0.42,{anchor:'middle',rot:-90});
+ poly(rp,[P(-1,-2),P(7.7,-2),P(7.7,26),P(-1,26)],CUT);poly(rp,[P(0,0),P(6.7,0),P(6.7,25),P(0,25)],DASH);rp.text(P(3.5,11),L(T3('METRO 1x','METER 1x','RULE 1x')),0.42,{anchor:'middle',rot:-90});
  const st=Piece(T3('Spallina','Träger','Strap'));
- poly(st,[P(-2,-2),P(5.5,-2),P(5.5,24.6),P(12,49.6),P(12,52),P(-2,52)],CUT);poly(st,[P(0,0),P(3.5,0),P(3.5,25),P(10,50),P(0,50)],DASH);st.text(P(1.8,25),L(T3('SPALLINA 4x','TRÄGER 4x','STRAP 4x')),0.45,{anchor:'middle',rot:-90});
+ poly(st,[P(-2,-2),P(5.5,-2),P(6.3,15.8),P(9.6,52.7),P(-3,46.6)],CUT);poly(st,[P(0,0),P(3.5,0),P(4.3,16),P(7.3,50),P(-1,46)],DASH);st.text(P(1.8,25),L(T3('SPALLINA 4x','TRÄGER 4x','STRAP 4x')),0.45,{anchor:'middle',rot:-90});
  return {pieces:[fp,sb,bp,bib,wb,k2,k1,fl,bpk,rp,st],stats:[['27 cm',L(T3('altezza della pettorina (dal libro)','Latzhöhe (laut Buch)','bib depth (from the book)'))],[num(wl)+' cm',L(T3('cintura davanti finita','fertiger Vorderbund','finished front band'))]],bad:m.rise<15||m.inside<20};
 }
 function trStats(thigh,hem){return [[num(thigh)+' cm',L(T3('larghezza finita della coscia, al cavallo','fertige Oberschenkelweite am Schritt','finished thigh width at crotch'))],[num(hem)+' cm',L(T3('giro fondo gamba','Fußweite','hem opening'))]];}
