@@ -831,7 +831,7 @@ function anorak(m){
  const c=FLAT.over.easy,B=flatBody(m,c),q=B.q,x5=B.x5,bot=B.y4,ys=B.y2+10,dir=norm(sub(q[17],q[10])),dn=P(-dir.y,dir.x);
  const A=add(q[17],mul(dir,m.sleeve-4)),Bp=add(A,mul(dn,m.wrist/2+5)),U=add(q[5],P(0,4));
  const mk=(back)=>{
-  const d=back?2.5:4,nP=add(q[10],mul(dir,back?1.5:2.5)),cf=back?add(q[1],P(0,2.5)):P(0,q[18].y+4);
+  const d=back?2.5:4,nP=add(q[10],mul(dir,2)),cf=back?add(q[1],P(0,2.5)):P(0,q[18].y+4);
   const neck=sample(cf,[back?CU(P(nP.x*0.55,cf.y),P(nP.x-0.4,(cf.y+nP.y)/2),nP):CU(P(nP.x*0.6,cf.y),P(nP.x,cf.y-(cf.y-nP.y)*0.45),nP)]);
   let k=Math.round(neck.length*(back?0.6:0.55));const R0=neck[k],rag=sample(R0,[quad(R0,add(mid(R0,U),P(1.5,1.5)),U)]);
   const name=back?T3('dietro','hinten','back'):T3('davanti','vorne','front');
@@ -872,7 +872,7 @@ function workJacket(m,easy){
  const y0=easy?yk:y18;f.line(P(-st,y0),P(-st,bot+H+1),DASH).line(P(0,y0),P(0,bot+H+1),THIN).line(P(0,bot),P(x5,bot),DASH);
  if(!easy)poly(f,fl,DASH,false);else {const i=fl.findIndex(p=>p.y>=yk);if(i>0)poly(f,fl.slice(i),DASH,false);}
  buttons(f,0,y0+3,bot-10,easy?4:5);const px=x5/2-6,py=bot-22;poly(f,[P(px,py),P(px+17,py),P(px+17,py+19),P(px,py+19)],DASH);pieces.push(f);
- const S=fullSleeve(m,c,F.B,{hem:3,ease:easy?4:0,wrist:m.wrist/2+c.wr});pieces.push(...splitSleeve(S));
+ const S=fullSleeve(m,c,F.B,{hem:3,wrist:m.wrist/2+c.wr});pieces.push(...splitSleeve(S));
  pieces.push(...collarPieces(F.nl,false),patchPocket(17,19,4));
  return {pieces,stats:flatStats(m,F),bad:S.bad||m.len<m.bnw+10};
 }
@@ -886,11 +886,10 @@ function workShirt(m){
  const bk=F.back(2.5,5);
  const yo=Piece(T3('Carré dietro','Rückenpasse','Back yoke'));poly(yo,clipHalf(F.back(),P(0,yk),P(0,1)),CUT);noSA_(yo,P(x5/2,yk-5),C1).fold(0,yk/2+2);
  // orlo curvo ai fianchi
- const curve=(pts,cf,end)=>pts.map(p=>{if(p.y>end-0.01&&p.x>x5-0.01)return P(p.x,end-6);return p;});
- const hemC=(end)=>sample(P(x5,end-6),[CU(P(x5-3,end-1),P(x5*0.6,end),P(0,end))]).slice(1);
- const low=clipHalf(bk,P(0,yk),P(0,-1)),bl=[];for(const p of low){if(Math.abs(p.y-(bot+5))<0.01){if(p.x>0){bl.push(P(x5,bot-1),...hemC(bot+5));}else bl.push(p);}else bl.push(p);}
+ const sideY=bot-6,hemC=(end)=>sample(P(x5,sideY),[CU(P(x5-3,end-1),P(x5*0.6,end),P(0,end))]).slice(1);
+ const low=clipHalf(bk,P(0,yk),P(0,-1)),bl=[];for(const p of low){if(Math.abs(p.y-(bot+5))<0.01){if(p.x>0){bl.push(P(x5,sideY),...hemC(bot+5));}else bl.push(p);}else bl.push(p);}
  const back=Piece(T3('Dietro','Rückenteil','Back'));poly(back,bl,CUT);back.line(P(0,yk),P(0,bot+5),THIN).line(P(2.5,yk),P(2.5,yk+6),DASH);noSA_(back,P(x5/2,(yk+bot)/2),C1).fold(-2.5,(yk+bot)/2+10);
- const fp0=F.front(st,0,false,0),fp=[];for(const p of fp0){if(Math.abs(p.y-bot)<0.01&&p.x>x5-0.01)fp.push(P(x5,bot-6),...hemC(bot));else if(!(Math.abs(p.y-bot)<0.01&&Math.abs(p.x)<0.01))fp.push(p);}
+ const fp0=F.front(st,0,false,0),fp=[];for(const p of fp0){if(Math.abs(p.y-bot)<0.01&&p.x>x5-0.01)fp.push(P(x5,sideY),...hemC(bot));else if(!(Math.abs(p.y-bot)<0.01&&Math.abs(p.x)<0.01))fp.push(p);}
  const ext=[];for(const p of fp)ext.push(p);const iTop=0;
  const front=Piece(T3('Davanti con paramontura','Vorderteil mit Beleg','Front with facing'));
  poly(front,[...ext,P(-st-3,bot),P(-st-3,y18)],CUT);front.line(P(-st,y18),P(-st,bot),DASH).line(P(0,y18),P(0,bot),THIN);
@@ -918,8 +917,9 @@ function pantsX(m,kind,o={}){
   bag.line(P(4,0),P(4,17),DASH).text(P(9,11),L(T3('4x','4x','cut 4')),0.45,{anchor:'middle'});pieces.push(bag);
  }
  if(short)fp.line(P(q[12].x,q[12].y-10),P(q[12].x+4,q[12].y-10),CUT).tag(P(q[12].x+4.5,q[12].y-6),L(T3('spacco 10 cm (+4 cm di margine)','Schlitz 10 cm (+4 cm Beleg)','10 cm vent (+4 cm facing)')));
- if(kind==='work'){const w=m.waist_||(m.seat-12);pieces.push(band(T3('Cinturino','Bund','Waistband'),w/2+4,8,T3('2x','2x','cut 2')));}
- return {pieces,stats:t.stats,bad:t.bad};
+ let stats=t.stats;if(kind==='work'){const w=m.waist_||(m.seat-12),bq=t.pieces[1].pts,extra=2*(q[6].x+dist(bq[18],bq[17])-4)-w;pieces.push(band(T3('Cinturino','Bund','Waistband'),w/2+4,8,T3('2x','2x','cut 2')));
+   if(extra>0)stats=stats.concat([[num(extra)+' cm',L(T3('da riprendere in vita (elastico o pieghe)','Mehrweite an der Taille (Gummi oder Falten)','extra at the waist (elastic or pleats)'))]]);}
+ return {pieces,stats,bad:t.bad};
 }
 // ---------- maglia da notte in jersey (p. 121) ----------
 function nightTop(m,o){
@@ -977,10 +977,11 @@ function sleeveVar(m,kind){
   return {pieces:[...simpleBody(F),sleeveP(null,sleeveOut(S),S)],stats:armStats(m,F,S),bad:S.bad};
  }
  if(kind==='strap'){
-  S=fitHead(S,arm+1);const L_=dist(F.bS,F.bE),h=S.head,a=h.findIndex(p=>p.x>=-3),b=h.findIndex(p=>p.x>3);
+  S=fitHead(S,arm+7);const L_=dist(F.bS,F.bE),h=S.head,a=h.findIndex(p=>p.x>=-3),b=h.findIndex(p=>p.x>3);
   const pts=[...h.slice(0,a),P(-3,h[a].y),P(-3,-L_),P(3,-L_),P(3,h[b].y),...h.slice(b),P(S.w,S.end),P(-S.w,S.end)];
   const sv=sleeveP(T3('Manica con spallina','Ärmel mit Schulterriegel','Strap-shoulder sleeve'),pts,S);
-  return {pieces:[...simpleBody(F),sv],stats:armStats(m,F,S),bad:S.bad};
+  const st=armStats(m,F,S);st[1]=[num(plen(S.head)-6)+' cm',L(T3('testa manica senza la spallina','Armkugel ohne Riegel','sleeve head without the strap'))];
+  return {pieces:[...simpleBody(F),sv],stats:st,bad:S.bad};
  }
  // raglan classico / comodo / carre' allungato: taglio nel corpo, pezzo unito alla manica
  const yoke=kind==='yoke',H=halfOf(S);
@@ -1254,6 +1255,8 @@ function flatNeck(m,v){
 function fashionShirt(m,easy){
  const rib=6,m2=Object.assign({},m,{len:easy?m.len-rib:m.len,sleeve:m.sleeve-(easy?rib+2:8),hem:2}),r=casualShirt(m2,easy),[bk,fr,sv,...col]=r.pieces;
  const pts=pc=>sample(pc.items[0].start,pc.items[0].segs),B=pts(bk),Fp=pts(fr),y1=bk.pts[1].y,yk=y1*0.45,pl=easy?0:3;
+ if(!easy){const it=sv.items.find(i=>i.k==='path'&&i.close&&!i.dash),all=sample(it.start,it.segs),ys=Math.max(...all.map(p=>p.y)),hm=Math.max(...all.map(p=>p.y).filter(y=>y<ys-0.5)),top=Math.min(...all.map(p=>p.y))+m.scye*0.6;
+  const nar=p=>p.y>top?P(p.x-Math.sign(p.x)*2.5*Math.min((p.y-top)/(hm-top),1),p.y):p;it.start=nar(it.start);it.segs=it.segs.map(t=>t.t==='L'?LN(nar(t.p)):CU(nar(t.c1),nar(t.c2),nar(t.p)));}
  const xs=Math.max(...B.map(p=>p.x)),cf=fr.pts[18].x-0,fy=fr.pts[18].y,bEnd=Math.max(...B.map(p=>p.y));
  const yo=pcs(T3('Carré dietro','Rückenpasse','Back yoke'),clipHalf(B,P(0,yk),P(0,1)),P(xs/2,yk-5),C1);yo.fold(0,yk/2+2);
  const low=clipHalf(B,P(0,yk),P(0,-1)).map(p=>p.x<0.01?P(-pl,p.y):p),back=pcs(T3('Dietro','Rückenteil','Back'),low,P(xs/2,(yk+bEnd)/2),C1);
@@ -2350,7 +2353,7 @@ const INS={
  wshirt:{fabric:T3('Flanella o tela di cotone, circa 2,5 m in altezza 150 cm; 8 bottoni.','Flanell oder Baumwollgewebe, ca. 2,5 m; 8 Knöpfe.','Flannel or cotton cloth, about 2.5 m; 8 buttons.'),steps:T3(['Paramontura davanti e taschini.','Piega al centro dietro, carré, spalle.','Colletto con solino.','Spacco manica, attacca le maniche, chiudi fianchi.','Polsini con pieghe, orlo, asole.'],['Vorderen Beleg und Brusttaschen.','Rückenfalte, Passe, Schultern.','Kragen mit Steg.','Ärmelschlitz, Ärmel einsetzen, Seiten schließen.','Manschetten mit Falten, Saum, Knopflöcher.'],['Front facings and chest pockets.','Back pleat, yoke, shoulders.','Collar with stand.','Sleeve placket, set in sleeves, close sides.','Cuffs with tucks, hem, buttonholes.'])},
  prain:{fabric:T3('Tessuto idrorepellente, circa 2,5 m in altezza 150 cm; elastico; zip.','Wasserabweisender Stoff ca. 2,5 m; Gummi; Reißverschluss.','Water-repellent fabric about 2.5 m; elastic; zip.'),steps:T3(['Patta sul davanti.','Cavallo dietro, poi interno gamba.','Coulisse di 5 cm con elastico.','Orlo di 4 cm.'],['Schlitz vorne arbeiten.','Hintere Schrittnaht, dann Innennähte.','5 cm Tunnel mit Gummi.','4 cm Saum.'],['Make the fly.','Back crotch, then inside legs.','5 cm casing with elastic.','4 cm hem.'])},
  ptrack:{fabric:T3('Felpa o jersey pesante, circa 2 m in altezza 150 cm; elastico.','Sweatstoff oder schwerer Jersey, ca. 2 m; Gummi.','Sweat fleece or heavy jersey, about 2 m; elastic.'),steps:T3(['Tasche al fianco con sacco.','Fianchi, cavallo, interno gamba.','Coulisse di 5 cm con elastico e cordoncino.','Orlo di 4 cm (o polsino a costine alla caviglia).'],['Seitentaschen mit Beutel.','Seiten-, Schritt- und Innennähte.','5 cm Tunnel mit Gummi und Kordel.','4 cm Saum (oder Rippbündchen).'],['Side pockets with bags.','Side, crotch and inside seams.','5 cm casing with elastic and cord.','4 cm hem (or ankle rib).'])},
- pwork:{fabric:T3('Drill di cotone, circa 2,5 m in altezza 150 cm; cerniera e bottone.','Baumwolldrell ca. 2,5 m; Reißverschluss und Knopf.','Cotton drill about 2.5 m; zip and button.'),steps:T3(['Tasche al fianco con sacco.','Zip davanti, poi fianchi, cavallo e interno gamba.','Cinturino doppio.','Orlo di 3 cm.'],['Seitentaschen mit Beutel.','Reißverschluss, dann Seiten-, Schritt- und Innennähte.','Doppelten Bund annähen.','3 cm Saum.'],['Side pockets with bags.','Zip, then side, crotch and inside seams.','Attach the double waistband.','3 cm hem.'])},
+ pwork:{fabric:T3('Drill di cotone, circa 2,5 m in altezza 150 cm; cerniera e bottone.','Baumwolldrell ca. 2,5 m; Reißverschluss und Knopf.','Cotton drill about 2.5 m; zip and button.'),steps:T3(['Tasche al fianco con sacco.','Zip davanti, poi fianchi, cavallo e interno gamba.','Prima del cinturino togli 4 cm dal bordo in alto e riprendi la larghezza in più con elastico dietro o pieghe.','Cinturino doppio.','Orlo di 3 cm.'],['Seitentaschen mit Beutel.','Vor dem Bund oben 4 cm abschneiden und die Mehrweite mit Gummi hinten oder Falten einhalten.','Reißverschluss, dann Seiten-, Schritt- und Innennähte.','Doppelten Bund annähen.','3 cm Saum.'],['Side pockets with bags.','Before the waistband, trim 4 cm off the top edge and take in the extra width with back elastic or pleats.','Zip, then side, crotch and inside seams.','Attach the double waistband.','3 cm hem.'])},
  pnight:{fabric:T3('Jersey di cotone, circa 2 m in altezza 150 cm; elastico.','Baumwolljersey ca. 2 m; Gummi.','Cotton jersey about 2 m; elastic.'),steps:T3(['Tasche al fianco con sacco.','Fianchi, cavallo, interno gamba.','Coulisse di 5 cm con elastico e cordoncino.','Orlo di 4 cm (o polsino a costine alla caviglia).'],['Seitentaschen mit Beutel.','Seiten-, Schritt- und Innennähte.','5 cm Tunnel mit Gummi und Kordel.','4 cm Saum (oder Rippbündchen).'],['Side pockets with bags.','Side, crotch and inside seams.','5 cm casing with elastic and cord.','4 cm hem (or ankle rib).'])},
  ntop:{fabric:T3('Jersey di cotone, circa 1,6 m in altezza 150 cm; bordo a costine.','Baumwolljersey ca. 1,6 m; Rippblende.','Cotton jersey about 1.6 m; rib trim.'),steps:T3(['Cuci le spalle.','Applica il bordo al collo, tendendolo.','Attacca le maniche, chiudi fianchi e sottomanica.','Orli di 4 cm.'],['Schulternähte schließen.','Halsblende gedehnt annähen.','Ärmel einsetzen, Seiten schließen.','4 cm Säume.'],['Sew the shoulders.','Attach the neck rib, stretching it.','Set in sleeves, close sides.','4 cm hems.'])},
  skrag:{fabric:T3('Popeline, gabardine o tela di cotone, circa 2,2 m in altezza 150 cm. È una variante di manica: collo e chiusura a scelta.','Popeline, Gabardine oder Baumwollgewebe, ca. 2,2 m bei 150 cm. Ärmelvariante: Kragen und Verschluss nach Wahl.','Poplin, gabardine or cotton cloth, about 2.2 m of 150 cm. A sleeve variation: collar and fastening as you like.'),steps:T3(['Taglia in tela una prova prima del tessuto.','Cuci la pince curva sulla linea raglan.','Unisci maniche e corpo sulle linee raglan.','Cuci la cucitura sopra il braccio.','Chiudi fianchi e sottomanica.','Rifinisci scollo, davanti e orli.'],['Zuerst ein Probeteil aus Nessel nähen.','Gebogenen Abnäher in der Raglanlinie nähen.','Ärmel und Rumpf an den Raglanlinien verbinden.','Obere Ärmelnaht schließen.','Seiten- und Unterarmnähte schließen.','Ausschnitt, Vorderkanten und Säume versäubern.'],['Make a toile first.','Sew the curved dart on the raglan line.','Join sleeves and body along the raglan lines.','Sew the overarm seam.','Close side and underarm seams.','Finish neckline, fronts and hems.'])},
