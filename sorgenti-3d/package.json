@@ -1,0 +1,13 @@
+{
+ "name": "cartamodelli-3d",
+ "private": true,
+ "scripts": {
+  "build": "esbuild main.js --bundle --minify --format=iife --outfile=../sew3d.js"
+ },
+ "dependencies": {
+  "delaunator": "^5.1.0",
+  "esbuild": "^0.28.2",
+  "polygon-clipping": "^0.15.7",
+  "three": "^0.188.0"
+ }
+}
